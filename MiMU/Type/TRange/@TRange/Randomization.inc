@@ -6,6 +6,7 @@ class function Randomly(const N: Integer): TRange; overload; static;
 class function Randomly(const aMin, aMax: Integer): TRange; overload; static;
 class function Randomly(const R: TRange): TRange; overload; static;
 class function Randomly(const aStart, aStop: TRange): TRange; overload; static;
+function Rangemized: TRange; overload;
 {$ENDIF}
 
 {$IFDEF IMPLEMENTATION}
@@ -114,5 +115,62 @@ class function TRange.Randomly(const aStart, aStop: TRange): TRange; overload;
 begin
   Result.start := RandomRange(aStart.Minimum, (aStart.Maximum + 1));
   Result.stop := RandomRange(aStop.Minimum, (aStop.Maximum + 1));
+end;
+
+{==============================================================================]
+  <Rangemized>
+  @action: Returns a randomized subrange (TRange) derived from Self.
+  @note: For Size > 2, Result always produces distinct start and stop bounds
+         (start <> stop); handles Size = 1 directly, picks from endpoints/values
+         for Size = 2, and weights larger spans by squared left/right counts.
+[==============================================================================}
+function TRange.Rangemized: TRange; overload;
+var
+  a, b, s, m, l, r: Integer;
+  x, y: Double;
+begin
+  if (Self.start = Self.stop) then
+    Exit(TRange.Construct(Self.start, Self.stop));
+  s := Self.Size;
+  case s.Compare(3) of
+    -1:
+    begin
+      Result.start := Self.Fieldom;
+      if (Result.start = Self.start) then
+        Result.stop := Self.stop
+      else
+        Result.stop := Self.start;
+    end;
+    0:
+    begin
+      Result.start := (Random(s) + Self.Minimum);
+      if (Self.start < Self.stop) then
+        m := (Self.stop - 1)
+      else
+        m := (Self.start - 1);
+      case (Result.start = m) of
+        True: Result.stop := RandOf(Self.start, Self.stop);
+        False:
+        if (Result.start = Self.start) then
+          Result.stop := RandOf(Self.stop, m)
+        else
+          Result.stop := RandOf(Self.start, m);
+      end;
+    end;
+    1:
+    begin
+      a := Random(s);
+      l := a;
+      r := (s - 1 - a);
+      x := (l * Double(l));
+      y := (r * Double(r));
+      if ((Random * (x + y)) < x) then
+        b := Random(l)
+      else
+        b := (a + 1 + Random(r));
+      Result.start := (Self.Minimum + a);
+      Result.stop := (Self.Minimum + b);
+    end;
+  end;
 end;
 {$ENDIF}

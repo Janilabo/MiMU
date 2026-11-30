@@ -7,6 +7,9 @@ function Exchange(const swaps: TConnectionArray): MArray; overload;
 function Exchanges(const target: MArray): TConnectionArray; overload;
 function Movement(const moves: TConnectionArray): MArray; overload;
 function Movements(const target: MArray): TConnectionArray; overload;
+function Reloc(const oldIndex, newIndex: Integer): MType; overload;
+function Relocate(const oldIndex, newIndex: Integer): Boolean; overload;
+function Repos(const oldIndex, newIndex: Integer): MType; overload;
 function Reposition(const oldIndex, newIndex: Integer): Boolean; overload;
 function Svvap(var target: MArray): MArray; overload;
 function Swapped(var target: MArray): Integer; overload;
@@ -208,6 +211,71 @@ begin
       s[i] := t;
     end;
   end;
+end;
+
+{==============================================================================]
+  <Reloc>
+  @action: Moves the element at oldIndex to newIndex and returns that element.
+  @note: Assumes valid indices within Self; shifts elements via adjacent Swap
+         calls and leaves Result holding the moved value.
+[==============================================================================}
+function MArrayHelper.Reloc(const oldIndex, newIndex: Integer): MType; overload;
+var
+  i: Integer;
+begin
+  Result := Self[oldIndex];
+  if (oldIndex < newIndex) then
+    for i := oldIndex to (newIndex - 1) do
+      Swap(Self[i], Self[i + 1])
+  else if (oldIndex > newIndex) then
+    for i := oldIndex downto (newIndex + 1) do
+      Swap(Self[i], Self[i - 1]);
+end;
+
+{==============================================================================]
+  <Relocate>
+  @action: Moves item from oldIndex to newIndex in the array.
+  @note: Returns true on success after bounds and index checks; shifts items
+         in-place via adjacent Swap calls.
+[==============================================================================}
+function MArrayHelper.Relocate(const oldIndex, newIndex: Integer): Boolean; overload;
+var
+  h, i: Integer;
+begin
+  h := High(Self);
+  Result := ((h > 0) and (oldIndex <> newIndex) and InRange(oldIndex, 0, h) and InRange(newIndex, 0, h));
+  if Result then
+  case (oldIndex < newIndex) of
+    True:
+    for i := oldIndex to (newIndex - 1) do
+      Swap(Self[i], Self[i + 1]);
+	False:
+    for i := oldIndex downto (newIndex + 1) do
+      Swap(Self[i], Self[i - 1]);
+  end;
+end;
+
+{==============================================================================]
+  <Repos>
+  @action: Moves the element at oldIndex to newIndex and returns that element.
+  @note: Assumes oldIndex and newIndex are valid indices within Self; shifts
+         intervening elements to close the gap and places the moved item at
+         newIndex.
+[==============================================================================}
+function MArrayHelper.Repos(const oldIndex, newIndex: Integer): MType; overload;
+var
+  i: Integer;
+begin
+  Result := Self[oldIndex];
+  case (oldIndex > newIndex) of
+    False:
+    for i := oldIndex to (newIndex - 1) do
+      Self[i] := Self[i + 1];
+	True:
+    for i := oldIndex downto (newIndex + 1) do
+      Self[i] := Self[i - 1];
+  end;
+  Self[newIndex] := Result;
 end;
 
 {==============================================================================]

@@ -5,6 +5,7 @@ function Dealt(const rRounds: Integer = 2): MArray; overload;
 function Derange: Boolean; overload;
 function Deranged: MArray; overload;
 function Disarray: MArray; overload;
+function Disarrayed: MArray; overload;
 function Disordered: MArray; overload;
 function Disself: MArray; overload;
 function Draft(const N: Integer = 1): MArray; overload;
@@ -516,6 +517,37 @@ begin
     r := Random(l + 1);
     Result[i.Increase] := Self[s[r]];
     s[r] := s[l];
+  end;
+end;
+
+{==============================================================================]
+  <Disarrayed>
+  @action: Returns a shuffled/disordered copy of Self by applying randomized
+           in-place subrange mutations.
+  @note: Returns Self.Copy unchanged when length is less than 2; otherwise runs
+         up to Max(l, 8) + Random(l) iterations, occasionally skipping a step
+         and applying Switch, Reverse, or Repos over a Rangemized subrange.
+[==============================================================================}
+function MArrayHelper.Disarrayed: MArray; overload;
+var
+  l, i: Integer;
+  s, r: TRange;
+begin
+  Result := Self.Copy;
+  l := Self.Length;
+  if (l < 2) then
+    Exit;
+  s := TRange.Construct(0, High(Self));
+  for i := 0 to (Max(l, 8) + Random(l)) do
+  begin
+    if (Random(l) = 0) then
+      Continue;
+    r := s.Rangemized;
+    case Random(3) of
+      0: Result.Switch(r.start, r.stop);
+      1: Result.Reverse(r);
+      2: Result.Repos(r.start, r.stop);
+    end;
   end;
 end;
 

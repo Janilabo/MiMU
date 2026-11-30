@@ -14,6 +14,7 @@ function Evert: Boolean; overload;
 function Everted: MArray; overload;
 function Evertify: MArray; overload;
 function Flip: Boolean; overload;
+function Flip(const rIndexes: TRange): Boolean; overload;
 function Flippy: Integer; overload;
 function Obverse: MArray; overload;
 function Obversed: MArray; overload;
@@ -37,6 +38,7 @@ function Revers: Integer; overload;
 function Reversal: MArray; overload;
 function Reversally: MArray; overload;
 function Reverse: Boolean; overload;
+function Reverse(const rIndexes: TRange): Boolean; overload;
 function Reversed: MArray; overload;
 function ReversedEx: MArray; overload;
 function Reversedly: MArray; overload;
@@ -61,6 +63,7 @@ function RReverse: MArray; overload;
 function Selverse: MArray; overload;
 function Snapshot: MArray; overload;
 function Turn: Integer; overload;
+function Turn(const rIndexes: TRange): Integer; overload;
 function Turned: MArray; overload;
 function Upend: Integer; overload;
 {$ENDIF}
@@ -367,6 +370,23 @@ begin
   Result := (r.stop > 0);
   while (r.start < r.stop) do
     Exchange(r.start.Increase, r.stop.Decrease);
+end;
+
+{==============================================================================]
+  <Flip>
+  @action: Reverses array elements in-place across the normalized range of indexes.
+  @note: Normalizes rIndexes, exchanges elements moving inward from both ends while
+         start is less than stop, and returns True unless start equals stop.
+         Omits bounds and length checks for efficiency.
+[==============================================================================}
+function MArrayHelper.Flip(const rIndexes: TRange): Boolean; overload;
+var
+  r: TRange;
+begin
+  r := rIndexes.Normalize;
+  while (r.start < r.stop) do
+    Exchange(r.start.Increase, r.stop.Decrease);
+  Result := (rIndexes.start <> rIndexes.stop);
 end;
 
 {==============================================================================]
@@ -900,6 +920,36 @@ begin
 end;
 
 {==============================================================================]
+  <Reverse>
+  @action: Reverses array elements in-place within the specified index range.
+  @note: Returns False if the array has fewer than 2 elements, if start equals stop,
+         or if the range falls outside valid array bounds;
+		 otherwise swaps elements symmetrically and returns True.
+[==============================================================================}
+function MArrayHelper.Reverse(const rIndexes: TRange): Boolean; overload;
+var
+  i: Integer;
+begin
+  case rIndexes.start.Compare(rIndexes.stop) of
+    -1:
+	begin
+	  Result := ((rIndexes.start >= 0) and (rIndexes.stop <= High(Self)));
+	  if Result then
+	  for i := 0 to ((rIndexes.Size div 2) - 1) do
+	    Swap(Self[i + rIndexes.start], Self[rIndexes.stop - i]); 
+	end;
+	1:
+	begin
+	  Result := ((rIndexes.stop >= 0) and (rIndexes.start <= High(Self)));
+	  if Result then
+	  for i := 0 to ((rIndexes.Size div 2) - 1) do
+	    Swap(Self[i + rIndexes.stop], Self[rIndexes.start - i]);
+	end;
+	0: Result := False;
+  end;
+end;
+
+{==============================================================================]
   <Reversed>
   @action: Returns reversed version of array arr.
   @note: None.
@@ -1411,6 +1461,29 @@ begin
   for i := 0 to (Result - 1) do
     Self[(s - i) - 1] := Self[s + i];
   SetLength(Self, s);
+end;
+
+{==============================================================================]
+  <Turn>
+  @action: Reverses array elements in-place across the specified index range.
+  @note: Swaps symmetric pairs across rIndexes using Descending for direction and
+         returns the number of swaps performed (0 if none); omits bounds and length
+         checks for efficiency.
+[==============================================================================}
+function MArrayHelper.Turn(const rIndexes: TRange): Integer; overload;
+var
+  i: Integer;
+begin
+  Result := (rIndexes.Size div 2);
+  if (Result > 0) then
+  case rIndexes.Descending of
+    False:
+    for i := 0 to (Result - 1) do
+      Swap(Self[rIndexes.start + i], Self[rIndexes.stop - i]);
+    True:
+    for i := 0 to (Result - 1) do
+      Swap(Self[rIndexes.stop + i], Self[rIndexes.start - i]);
+  end;	  
 end;
 
 {==============================================================================]
