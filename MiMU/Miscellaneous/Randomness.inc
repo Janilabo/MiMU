@@ -88,6 +88,7 @@ function Hand(const N: Integer; const K: Integer = 1): TIntegerArray; overload;
 function RandomSample(const x: Integer; const size: Integer): TIntegerArray; overload;
 function Selectio(const N: Integer; const K: Integer = 1): TIntegerArray; overload;
 function Jitter(const G: Integer = 10): TIntegerArray; overload;
+function Jittered(const G: Integer = 10): TIntegerArray; overload;
 
 function Randomal(const rSize: Integer = 1): TDoubleArray; overload;
 
@@ -1429,6 +1430,32 @@ begin
     end;
   end;
   SetLength(Result, (i + 1));
+end;
+
+{==============================================================================]
+  <Jittered>
+  @action: Recursively generates a signed, strictly decreasing random walk of
+           integers toward 0 starting from a random step within bound G
+           (default 10).
+  @note: Returns [0] when G = 0 or the initial random draw is 0; otherwise
+         prepends the drawn value r and appends Jittered(r) until reaching 0.
+[==============================================================================}
+function Jittered(const G: Integer = 10): TIntegerArray; overload;
+var
+  r, i: Integer;
+  t: TIntegerArray;
+begin
+  if (G > 0) then
+    r := Random(G)
+  else
+    r := -Random(-G);
+  if ((G = 0) or (r = 0)) then
+    Exit([0]);
+  t := Jittered(r);
+  SetLength(Result, (t.Length + 1));
+  Result[0] := r;
+  for i := 0 to High(t) do
+    Result[i + 1] := t[i];
 end;
 
 {==============================================================================]

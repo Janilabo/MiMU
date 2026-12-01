@@ -77,6 +77,7 @@ function Inhabitants: TIntegerArray; overload;
 function Integered: TIntegerArray; overload;
 function Integers: TIntegerArray; overload;
 function Interlace: TIntegerArray; overload;
+function Interleave: TIntegerArray; overload;
 function Ints: TIntegerArray; overload;
 function Itemed: TIntegerArray; overload;
 function Itemize: TIntegerArray; overload;
@@ -2175,6 +2176,37 @@ begin
     i := -2;
     while ((i.Increment(2) + j) < s) do
       Result[i + j] := (Self.start + ((i + j) * d));
+  end;
+end;
+
+{==============================================================================]
+  <Interleave>
+  @action: Returns all integers in the range ordered by alternating inward from
+           both start and stop bounds.
+  @note: Returns [Self.start] when Self.Size = 1; even indices step inward
+         from Self.start and odd indices step inward from Self.stop, adapting
+         direction when Self.Descending is true.
+[==============================================================================}
+function TRange.Interleave: TIntegerArray; overload;
+var
+  s, i: Integer;
+begin
+  s := Self.Size;
+  if (s = 1) then
+    Exit([Self.start]);
+  case Self.Descending of
+    False:
+    for i := 0 to Result.Alloc(s) do
+      if i.Odd then
+        Result[i] := (Self.stop - (i div 2))
+      else
+        Result[i] := (Self.start + (i div 2));
+    True:
+    for i := 0 to Result.Alloc(s) do
+      if i.Odd then
+        Result[i] := (Self.stop + (i div 2))
+      else
+        Result[i] := (Self.start - (i div 2));
   end;
 end;
 
