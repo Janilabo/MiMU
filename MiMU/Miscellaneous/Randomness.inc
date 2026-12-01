@@ -87,6 +87,7 @@ function Deal(const N: Integer; const K: Integer = 1): TIntegerArray; overload;
 function Hand(const N: Integer; const K: Integer = 1): TIntegerArray; overload;
 function RandomSample(const x: Integer; const size: Integer): TIntegerArray; overload;
 function Selectio(const N: Integer; const K: Integer = 1): TIntegerArray; overload;
+function Jitter(const G: Integer = 10): TIntegerArray; overload;
 
 function Randomal(const rSize: Integer = 1): TDoubleArray; overload;
 
@@ -1388,6 +1389,46 @@ begin
     if m[r].Enable then
       Result[i.Increase] := r;
   end;
+end;
+
+{==============================================================================]
+  <Jitter>
+  @action: Generates a signed, strictly decreasing random walk of integers
+           toward 0 starting from bound G (default 10).
+  @note: Returns [0] when G = 0; each step draws a random value strictly closer
+         to 0 than the prior element until reaching 0, preserving G's sign.
+[==============================================================================}
+function Jitter(const G: Integer = 10): TIntegerArray; overload;
+var
+  l, i: Integer;
+begin
+  if (G = 0) then
+    Exit([0]);
+  l := Result.SetSize(2);
+  i := 0;
+  case (G > 0) of
+    True:
+    begin
+      Result[i] := Random(G);
+      while (Result[i] > 0) do
+      begin
+        if (i.Increment = l) then
+		  l := Result.SetSize(l * 2);
+        Result[i] := Random(Result[i - 1]);
+      end;
+    end;
+    False:
+    begin
+      Result[i] := -Random(-G);
+      while (Result[i] < 0) do
+      begin
+        if (i.Increment = l) then
+          l := Result.SetSize(l * 2);
+        Result[i] := -Random(-Result[i - 1]);
+      end;
+    end;
+  end;
+  SetLength(Result, (i + 1));
 end;
 
 {==============================================================================]
