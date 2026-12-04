@@ -43,6 +43,8 @@ function Zip(const sAxes: T2DIntegerArray): Integer; overload;
 
 function Xrev: TIntegerArray; overload;
 function Yrev: TIntegerArray; overload;
+function Xrray: TIntegerArray; overload;
+function Yrray: TIntegerArray; overload;
 {$ENDIF}
 
 {$IFDEF IMPLEMENTATION}
@@ -1089,5 +1091,85 @@ begin
   SetLength(Result, (h + 1));
   for i := 0 to h do
     Result[i] := Self[h - i].Y;
+end;
+
+{==============================================================================]
+  <Xrray>
+  @action: Extracts all X-coordinates, preserving order.
+  @note: Pointer walk unrolled 4x, with a remainder loop for the last 0..3
+         elements. Same result as AllX, with less loop overhead on large arrays.
+[==============================================================================}
+function TPointArrayHelper.Xrray: TIntegerArray; overload;
+var
+  i, l: Integer;
+  s: PPoint;
+  r: PInteger;
+begin
+  l := Result.SetSize(Self.Length);
+  if (l = 0) then
+    Exit;
+  s := @Self[0];
+  r := @Result[0];
+  for i := 1 to (l shr 2) do
+  begin
+    r^ := s^.X;
+    Inc(s);
+    Inc(r);
+    r^ := s^.X;
+    Inc(s);
+    Inc(r);
+    r^ := s^.X;
+    Inc(s);
+    Inc(r);
+    r^ := s^.X;
+    Inc(s);
+    Inc(r);
+  end;
+  for i := 1 to (l and 3) do
+  begin
+    r^ := s^.X;
+    Inc(s);
+    Inc(r);
+  end;
+end;
+
+{==============================================================================]
+  <Yrray>
+  @action: Extracts all Y-coordinates, preserving order.
+  @note: Pointer walk unrolled 4x, with a remainder loop for the last 0..3
+         elements. Same result as AllY, with less loop overhead on large arrays.
+[==============================================================================}
+function TPointArrayHelper.Yrray: TIntegerArray; overload;
+var
+  i, l: Integer;
+  s: PPoint;
+  r: PInteger;
+begin
+  l := Result.SetSize(Self.Length);
+  if (l = 0) then
+    Exit;
+  s := @Self[0];
+  r := @Result[0];
+  for i := 1 to (l shr 2) do
+  begin
+    r^ := s^.Y;
+    Inc(s);
+    Inc(r);
+    r^ := s^.Y;
+    Inc(s);
+    Inc(r);
+    r^ := s^.Y;
+    Inc(s);
+    Inc(r);
+    r^ := s^.Y;
+    Inc(s);
+    Inc(r);
+  end;
+  for i := 1 to (l and 3) do
+  begin
+    r^ := s^.Y;
+    Inc(s);
+    Inc(r);
+  end;
 end;
 {$ENDIF}

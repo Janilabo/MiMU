@@ -9,6 +9,9 @@ function Piles(const oAscending: Boolean = True): M2DArray; overload;
 function Repilus(const oAscending: Boolean = True): M2DArray; overload;
 function Selip(const oAscending: Boolean = True): M2DArray; overload;
 function ToPiles(const oAscending: Boolean = True): M2DArray; overload;
+
+function Asciles: M2DArray; overload;
+function Desciles: M2DArray; overload;
 {$ENDIF}
 
 {$IFDEF IMPLEMENTATION}
@@ -379,5 +382,43 @@ begin
     end;
   end;
   SetLength(Result, (g + 1));
+end;
+
+{==============================================================================]
+  <Asciles>
+  @action: Partitions Self into a 2D array of non-decreasing element subsequences by repeatedly extracting ascending passes and feeding rejected elements into the next pass.
+  @note: Uses Ascendary(a) starting from Self until a becomes empty, then trims Result to the number of passes produced.
+[==============================================================================}
+function MArrayHelper.Asciles: M2DArray; overload;
+var
+  a: MArray;
+  r: Integer;
+begin
+  if (Result.SetSize(Self.Length) = 0) then
+    Exit;
+  Result[0] := Self.Ascendary(a);
+  r := 0;
+  while (a.Length > 0) do
+    Result[r.Increment] := a.Ascendary(a);
+  SetLength(Result, (r + 1));
+end;
+
+{==============================================================================]
+  <Desciles>
+  @action: Partitions Self into a 2D array of non-increasing element subsequences by repeatedly extracting descending passes and feeding rejected elements into the next pass.
+  @note: Uses Descendary(d) starting from Self until d becomes empty, then trims Result to the number of passes produced.
+[==============================================================================}
+function MArrayHelper.Desciles: M2DArray; overload;
+var
+  d: MArray;
+  r: Integer;
+begin
+  if (Result.SetSize(Self.Length) = 0) then
+    Exit;
+  Result[0] := Self.Descendary(d);
+  r := 0;
+  while (d.Length > 0) do
+    Result[r.Increment] := d.Descendary(d);
+  SetLength(Result, (r + 1));
 end;
 {$ENDIF}

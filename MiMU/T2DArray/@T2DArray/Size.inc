@@ -17,6 +17,7 @@ function Size(var sizes: TIntegerArray): Integer; overload;
 function Sized(var lengths: TIntegerArray): Int64; overload;
 function Sized: Int64; overload;
 function Total: Int64; overload;
+function Totalen: Int64; overload;
 {$ENDIF}
 
 {$IFDEF IMPLEMENTATION}
@@ -295,5 +296,20 @@ begin
   Result := 0;
   for a in Self do
     Result.Increase(a.Length);
+end;
+
+{==============================================================================]
+  <Totalen>
+  @action: Returns the total count of elements across all inner rows of Self.
+  @note: Sums Self[i].Length for every row in Self into an Int64 accumulator;
+         returns 0 when Self is empty.
+[==============================================================================}
+function M2DArrayHelper.Totalen: Int64; overload;
+var
+  i: Integer;
+begin
+  Result := 0;
+  for i := 0 to High(Self) do
+    Result := (Result + Self[i].Length);
 end;
 {$ENDIF}

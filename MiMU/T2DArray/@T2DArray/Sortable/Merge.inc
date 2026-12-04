@@ -3,6 +3,7 @@ function Collated(const oAscending: Boolean = True): MArray; overload;
 function Conjoin(const oAscending: Boolean = True): MArray; overload;
 function Conjoined(const oAscending: Boolean = True): MArray; overload;
 function Corporate(const oAscending: Boolean = True): MArray; overload;
+function Flattenize(const oAscending: Boolean = True): MArray; overload;
 function Flattify(const oAscending: Boolean = True): MArray; overload;
 function Flatty(const oAscending: Boolean = True): MArray; overload;
 function Kerge(const oAscending: Boolean = True): MArray; overload;
@@ -12,7 +13,9 @@ function Marshal(const method: UInt32): MArray; overload;
 function Meld(const oAscending: Boolean = True): MArray; overload;
 function Meltify(const oAscending: Boolean = True): MArray; overload;
 function MergeK(const oAscending: Boolean = True): MArray; overload;
+function Merger(const oAscending: Boolean = True): MArray; overload;
 function Mergo(const oAscending: Boolean = True): MArray; overload;
+function Remerge(const oAscending: Boolean = True): MArray; overload;
 function Serge(const oAscending: Boolean = True): MArray; overload;
 {$ENDIF}
 
@@ -224,6 +227,43 @@ begin
     r[b] := r[c.Decrement];
   end;
   Result := r[0];
+end;
+
+{==============================================================================]
+  <Flattenize>
+  @action: Flattens all rows of Self into a single array and sorts it in place.
+  @note: Allocates totalLen once via Self.Totalen, copies every row element,
+         and applies shell/insertion sorting in ascending or descending order according to oAscending;
+		 returns [] when Self has no elements.
+[==============================================================================}
+function M2DArrayHelper.Flattenize(const oAscending: Boolean = True): MArray; overload;
+var
+  l, r, i, j, g, k: Integer;
+  t: MType;
+begin
+  l := Self.Totalen;
+  if (Result.SetSize(l) = 0) then
+    Exit;
+  r := 0;
+  for i := 0 to High(Self) do
+    for j := 0 to High(Self[i]) do
+      Result[r.Increase] := Self[i][j];
+  g := (l div 2);
+  while (g > 0) do
+  begin
+    for i := g to (l - 1) do
+    begin
+      t := Result[i];
+      j := i;
+      while ((j >= g) and (((Result[j - g] > t) = oAscending))) do
+      begin
+        Result[j] := Result[j - g];
+        Dec(j, g);
+      end;
+      Result[j] := t;
+    end;
+    g := (g div 2);
+  end;
 end;
 
 {==============================================================================]
@@ -654,6 +694,40 @@ begin
 end;
 
 {==============================================================================]
+  <Merger>
+  @action: Merges elements across all non-empty rows of Self into a single ordered MArray.
+  @note: Fills Result from back to front using active row indices k and tail cursors r without copying or reversing rows;
+         uses > when oAscending is True and < when False, and returns [] when Self has no elements.
+[==============================================================================}
+function M2DArrayHelper.Merger(const oAscending: Boolean = True): MArray; overload;
+var
+  l, i, d, m, j, h: Integer;
+  k, r: TIntegerArray;
+begin
+  l := Self.Totalen;
+  if (l = 0) then
+    Exit([]);
+  m := 0;
+  for i := 0 to r.Alloc(k.SetSize(Self.Length)) do
+    if (Self[i].Length > 0) then
+    begin
+      k[m.Increase] := i;
+      r[i] := High(Self[i]);
+    end;
+  i := -1;
+  for i := Result.Alloc(l) downto 0 do
+  begin
+    h := 0;
+    for j := 1 to (m - 1) do
+      if ((Self[k[j]][r[k[j]]] > Self[k[h]][r[k[h]]]) = oAscending) then
+        h := j;
+    Result[l.Decrement] := Self[k[h]][r[k[h]].Decrease];
+    if (r[k[h]] = -1) then
+      k[h] := k[m.Decrement];
+  end;
+end;
+
+{==============================================================================]
   <Mergo>
   @action: Merges all pre-sorted rows of a 2D array into a single sorted 1D array.
   @note: Uses a Tournament Tree (Loser Tree) algorithm for optimal K-way merging performance.
@@ -729,6 +803,47 @@ begin
       o := (o div 2);
     end;
     t[0] := c;
+  end;
+end;
+
+{==============================================================================]
+  <Remerge>
+  @action: Merges elements across all non-empty rows of Self into a single ordered MArray using reversed row copies.
+  @note: Copies and reverses rows via Self.Reversalized, tracks active row indices in p,
+         and repeatedly pops the smallest or largest tail element (controlled by oAscending) into Result;
+		 returns [] when Self has no elements.
+[==============================================================================}
+function M2DArrayHelper.Remerge(const oAscending: Boolean = True): MArray; overload;
+var
+  a: Int64;
+  i, l, s, k: Integer;
+  p: TIntegerArray;
+  r: M2DArray;
+begin
+  a := Self.Totalen;
+  if (a = 0) then
+    Exit([]);
+  s := p.Alloc(Self.Length);
+  for i := 0 to s do
+    p[i] := i;
+  i := -1;
+  while (i.Increment <= s) do
+    if (Self[p[i]].Length = 0) then
+      p[i.Decrease] := p[s.Decrease];
+  r := Self.Reversalized;
+  l := 0;
+  SetLength(Result, a);
+  while (l < a) do
+  begin
+    k := 0;
+    for i := 1 to s do
+      if ((r[p[i]][High(r[p[i]])] < r[p[k]][High(r[p[k]])]) = oAscending) then
+        k := i;
+    Result[l.Increase] := r[p[k]][High(r[p[k]])];
+    if (r[p[k]].Length = 1) then
+      p[k] := p[s.Decrease]
+    else
+      SetLength(r[p[k]], (r[p[k]].Length - 1));
   end;
 end;
 

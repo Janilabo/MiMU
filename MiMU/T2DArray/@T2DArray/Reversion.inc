@@ -2,6 +2,10 @@
 function Reverse: Boolean; overload;
 function Reversed: M2DArray; overload;
 function Reversify: Boolean; overload;
+
+function Reversalify: Integer; overload;
+function Reversalize: Integer; overload;
+function Reversalized: M2DArray; overload;
 {$ENDIF}
 
 {$IFDEF IMPLEMENTATION}
@@ -61,5 +65,56 @@ begin
   for i := 0 to (l - 1) do
     s[i] := Self[(l - 1) - i];
   Self := s;
+end;
+
+{==============================================================================]
+  <Reversalify>
+  @action: Reverses each inner row of Self in place and returns the total number of element swaps performed.
+  @note: Uses Result.Accrete(Self[i].Length div 2) in the loop bound to accumulate swap counts;
+         rows with fewer than 2 elements add 0 swaps and perform no iterations.
+[==============================================================================}
+function M2DArrayHelper.Reversalify: Integer; overload;
+var
+  i, j, l: Integer;
+begin
+  Result := 0;
+  for i := 0 to High(Self) do
+    for j := 0 to (Result.Accrete(Self[i].Length div 2) - 1) do
+      Swap(Self[i][(Self[i].Length - 1) - j], Self[i][j]);
+end; 
+
+{==============================================================================]
+  <Reversalize>
+  @action: Reverses each inner row of Self in place and returns the total number of element swaps performed.
+  @note: Skips rows with fewer than 2 elements and adds (Length div 2) swaps per qualifying row.
+[==============================================================================}
+function M2DArrayHelper.Reversalize: Integer; overload;
+var
+  i, j, l: Integer;
+begin
+  Result := 0;
+  for i := 0 to High(Self) do
+  begin
+    l := Self[i].Length;
+    if (l < 2) then
+      Continue;
+    for j := 0 to ((l div 2) - 1) do
+      Swap(Self[i][(l - 1) - j], Self[i][j]);
+    Inc(Result, (l div 2));
+  end;
+end;
+
+{==============================================================================]
+  <Reversalized>
+  @action: Returns a new 2D array with each inner row of Self reversed in element order.
+  @note: Allocates outer and inner dimensions to match Self without modifying Self in place.
+[==============================================================================}
+function M2DArrayHelper.Reversalized: M2DArray; overload;
+var
+  i, j, l: Integer;
+begin
+  for i := 0 to Result.Alloc(Self.Length) do
+    for j := 0 to Result[i].Alloc(Self[i].Length) do
+      Result[i][(Self[i].Length - 1) - j] := Self[i][j];
 end;
 {$ENDIF}

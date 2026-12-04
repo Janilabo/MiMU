@@ -1,4 +1,5 @@
 {$IFDEF HELPERS}
+function Accrete(const N: MType = 1): MType; overload;
 function Cut(const N: MType = 1): MType; overload;
 function Dec2(const AMin: MType; const N: MType = 1): Boolean; overload;
 function Decr(const N: MType = 1): MType; overload;
@@ -63,6 +64,17 @@ function X10(var val: MType; const N: MType = 1): MType; overload;
 {$ENDIF}
 
 {$IFDEF IMPLEMENTATION}
+{==============================================================================]
+  <Accrete>
+  @action: Adds N to Self in place and returns the added N.
+  @note: Defaults N to 1; mutates Self to (Self + N) while returning N rather than the updated value of Self.
+[==============================================================================}
+function MTypeHelper.Accrete(const N: MType = 1): MType; overload;
+begin
+  Result := N;
+  Self := (Self + N);
+end;
+
 {==============================================================================]
   <Cut>
   @action: Decreases the Self by N.

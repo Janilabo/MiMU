@@ -16,6 +16,9 @@ function Ratio(const defaultValue: Double = 0.0): Double; overload;
 function Signed: Int64; overload;
 function Span: Integer; overload;
 function Spanitude: Integer; overload;
+
+function Ascensum: Integer; overload;
+function Descensum: Integer; overload;
 {$ENDIF}
 
 {$IFDEF IMPLEMENTATION}
@@ -232,4 +235,32 @@ function TRange.Spanitude: Integer; overload;
 begin
   Result := IfThen(Self.Asceal, (Self.stop - Self.start), (Self.start - Self.stop));
 end;
+
+{==============================================================================]
+  <Ascensum>
+  @action: Returns the zero-less signed offset of stop from start, ascending-oriented.
+  @note: Never returns 0. Start <= stop gives (stop - start) + 1 (1, 2, 3, ...), which is the element count;
+         start > stop gives (stop - start) (-1, -2, -3, ...), which is the element count minus 1 (use 1 - Result for the count, not Abs).
+[==============================================================================}
+function TRange.Ascensum: Integer; overload;
+begin
+  if (Self.start > Self.stop) then
+    Result := (Self.stop - Self.start)
+  else
+    Result := ((Self.stop - Self.start) + 1);
+end;
+
+{==============================================================================]
+  <Descensum>
+  @action: Returns the zero-less signed offset of start from stop, descending-oriented.
+  @note: Mirror of Ascensum. Start >= stop gives (start - stop) + 1, which is the element count;
+         start < stop gives (start - stop), counting down from -1 (use 1 - Result for the count, not Abs).
+[==============================================================================}
+function TRange.Descensum: Integer; overload;
+begin
+  if (Self.start < Self.stop) then
+    Result := (Self.start - Self.stop)
+  else
+    Result := ((Self.start - Self.stop) + 1);
+end; 
 {$ENDIF}

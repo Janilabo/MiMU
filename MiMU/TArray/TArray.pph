@@ -75,6 +75,7 @@
 {$I @TArray/Sortable/Manipulation.inc}
 {$I @TArray/Sortable/Merge.inc}
 {$I @TArray/Sortable/Metric.inc}
+{$I @TArray/Sortable/Monotone.inc}
 {$I @TArray/Sortable/Monotonic.inc}
 {$I @TArray/Sortable/Order.inc}
 {$I @TArray/Sortable/Partition.inc}
