@@ -1,5 +1,6 @@
 {$IFDEF HELPERS}
 function Collated(const oAscending: Boolean = True): MArray; overload;
+function Commerge(const oAscending: Boolean = True): MArray; overload;
 function Conjoin(const oAscending: Boolean = True): MArray; overload;
 function Conjoined(const oAscending: Boolean = True): MArray; overload;
 function Corporate(const oAscending: Boolean = True): MArray; overload;
@@ -90,6 +91,48 @@ begin
       h[0] := h[k.Decrement];
     if (k > 0) then
       D(0, k);
+  end;
+end;
+
+{==============================================================================]
+  <Commerge>
+  @action: Merges all non-empty rows of Self into a single ordered array using per-row cursors.
+  @note: Rows must already be sorted in the order given by oAscending. Scans forward
+         from 0 and repeatedly takes the smallest (True) or largest (False) head element.
+         Avoids row reversal and per-element SetLength reallocations;
+         returns [] if Self has no elements.
+[==============================================================================}
+function M2DArrayHelper.Commerge(const oAscending: Boolean = True): MArray; overload;
+var
+  h, s, i, j, m: Integer;
+  r, c: TIntegerArray;
+begin
+  if (Result.SetSize(Self.Totalen) = 0) then
+    Exit;
+  SetLength(r, Self.Length);
+  SetLength(c, Self.Length);
+  h := 0;
+  for i := 0 to High(Self) do
+    if (Self[i].Length > 0) then
+    begin
+      r[h] := i;
+      c[h] := 0;
+      Inc(h);
+    end;
+  s := 0;
+  while (h > 0) do
+  begin
+    m := 0;
+    for j := 1 to (h - 1) do
+      if ((oAscending and (Self[r[j]][c[j]] < Self[r[m]][c[m]])) or ((not oAscending) and (Self[r[j]][c[j]] > Self[r[m]][c[m]]))) then
+        m := j;
+    Result[s.Increase] := Self[r[m]][c[m]];
+    if (c[m].Increment > High(Self[r[m]])) then
+    begin
+      Dec(h);
+      r[m] := r[h];
+      c[m] := c[h];
+    end;
   end;
 end;
 
