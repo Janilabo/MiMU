@@ -14,6 +14,9 @@ function GetSize: Integer; overload;
 function Len: Integer; overload;
 function Length: Integer; overload;
 function Lengthex(const aSize: Integer = 0): Integer; overload;
+function Lengthen(const newSize: UInt32): Integer; overload;
+function Lengthen: Integer; overload;
+function Lengthize(const toSize: UInt32): Integer; overload;
 function LengthTo(const N: Integer): Integer; overload;
 function Relength(const aSize: Integer = 0): Integer; overload;
 function Relength(out backup: MArray; const aSize: Integer = 0): Integer; overload;
@@ -57,23 +60,20 @@ end;
 
 function Sizen(const sSize: Integer; var A, B: MArray): Integer; overload;
 begin
-  Result := Max(0, sSize);
-  SetLength(A, Result);
+  Result := Sizen(sSize, A);
   SetLength(B, Result);
 end;
 
 function Sizen(const sSize: Integer; var A, B, C: MArray): Integer; overload;
 begin
-  Result := Max(0, sSize);
-  SetLength(A, Result);
+  Result := Sizen(sSize, A);
   SetLength(B, Result);
   SetLength(C, Result);
 end;
 
 function Sizen(const sSize: Integer; var A, B, C, D: MArray): Integer; overload;
 begin
-  Result := Max(0, sSize);
-  SetLength(A, Result);
+  Result := Sizen(sSize, A);
   SetLength(B, Result);
   SetLength(C, Result);
   SetLength(D, Result);
@@ -273,6 +273,28 @@ begin
 end;
 
 {==============================================================================]
+  <Lengthen>
+  @action: Sets the array length to newSize and returns the signed change in length.
+  @note: Computes newSize - Self.Length as the return value and calls SetLength(Self, newSize) only when the delta is non-zero.
+[==============================================================================}
+function MArrayHelper.Lengthen(const newSize: UInt32): Integer; overload;
+begin
+  Result := (newSize - Self.Length);
+  if (Result <> 0) then
+    SetLength(Self, newSize);
+end;
+
+{==============================================================================]
+  <Lengthen>
+  @action: Grows the array to at least 1 or double its current length and returns the length delta.
+  @note: Delegates to Self.Lengthen(Max(1, Self.Length * 2)), setting an empty array to 1 and doubling non-empty arrays.
+[==============================================================================}
+function MArrayHelper.Lengthen: Integer; overload;
+begin
+  Result := Self.Lengthen(Max(1, (Self.Length * 2)));
+end;
+
+{==============================================================================]
   <Lengthex>
   @action: Sets the array to a new length and returns the previous length.
            The name combines "Length" with "ex" (meaning former/previous).
@@ -286,6 +308,20 @@ function MArrayHelper.Lengthex(const aSize: Integer = 0): Integer; overload;
 begin
   Result := Self.Length;
   SetLength(Self, IfThen((aSize > -1), aSize, 0));
+end;
+
+{==============================================================================]
+  <Lengthize>
+  @action: Ensures the dynamic array has the requested size by resizing it
+    only when its current length differs, then returns the resulting length.
+  @note: Converts UInt32 toSize to Integer Result; guard against values above
+    High(Integer) if range checking is enabled or large unsigned sizes occur.
+[==============================================================================}
+function MArrayHelper.Lengthize(const toSize: UInt32): Integer; overload;
+begin
+  Result := toSize;
+  if not (Self.Length = Result) then
+    SetLength(Self, Result);
 end;
 
 {==============================================================================]

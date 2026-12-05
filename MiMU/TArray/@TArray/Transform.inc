@@ -1,11 +1,26 @@
 {$IFDEF HELPERS}
+function As2D: M2DArray; overload;
 function As2D(const rows, columns: Integer): M2DArray; overload;
 function As2D(const width: Integer): M2DArray; overload;
+function To2D: M2DArray; overload;
 function To2D(const rows, columns: Integer): M2DArray; overload;
 function To2D(const height: Integer): M2DArray; overload;
 {$ENDIF}
 
 {$IFDEF IMPLEMENTATION}
+{==============================================================================]
+  <As2D>
+  @action: Converts a 1D array into a 2D array with one element per row.
+  @note: Allocates Result to match Self length; safe for managed types.
+[==============================================================================}
+function MArrayHelper.As2D: M2DArray; overload;
+var
+  i: Integer;
+begin
+  for i := 0 to Result.Alloc(Self.Length) do
+    Result[i] := [Self[i]];
+end;
+
 {==============================================================================]
   <As2D>
   @action: Converts 1D array to 2D by rows and columns.
@@ -41,6 +56,20 @@ begin
     for c := 0 to (width - 1) do
       if (i < l) then
         Result[r][c] := Self[i.Increase];
+end;
+
+{==============================================================================]
+  <To2D>
+  @action: Converts a 1D array into a 2D array with one element per row.
+  @note: Overloaded. Pre-allocates a N-by-1 dynamic array and populates index 0 of each row.
+[==============================================================================}
+function MArrayHelper.To2D: M2DArray; overload;
+var
+  i: Integer;
+begin
+  SetLength(Result, Self.Length, 1);
+  for i := 0 to High(Result) do
+    Result[i, 0] := Self[i];
 end;
 
 {==============================================================================]

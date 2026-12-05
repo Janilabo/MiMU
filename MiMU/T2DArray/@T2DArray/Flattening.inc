@@ -1,7 +1,9 @@
 {$IFDEF HELPERS}
 function Flat: MArray; overload;
 function Flatten: MArray; overload;
+function Flattened: MArray; overload;
 function Linearize: MArray; overload;
+function Linearized: MArray; overload;
 function Merge: MArray; overload;
 function Merged: MArray; overload;
 function TArray: MArray; overload;
@@ -40,6 +42,21 @@ begin
 end;
 
 {==============================================================================]
+  <Flattened>
+  @action: Flattens a 2D array into a single 1D array in row order.
+  @note: Safe for managed types such as strings; skips empty inner arrays.
+[==============================================================================}
+function M2DArrayHelper.Flattened: MArray; overload;
+var
+  i: Integer;
+begin
+  Result := [];
+  for i := 0 to High(Self) do
+    if (Self[i].Length > 0) then
+      Insert(Self[i], Result, Result.Length);
+end;
+
+{==============================================================================]
   <Linearize>
   @action: Merges 2D array to 1D.
   @note: For example [[1,2],[],[3,4,5],[],[],[6],[7,8],[],[9]] => [1,2,3,4,5,6,7,8,9].
@@ -50,6 +67,22 @@ var
 begin
   for i := Result.Empten to High(Self) do
     Result := (Result + Self[i]);
+end;
+
+{==============================================================================]
+  <Linearized>
+  @action: Flattens a 2D array into a single 1D array in row-major order.
+  @note: Pre-allocates using Totalen and preserves managed types such as strings.
+[==============================================================================}
+function M2DArrayHelper.Linearized: MArray; overload;
+var
+  i, j, r: Integer;
+begin
+  SetLength(Result, Self.Totalen);
+  r := 0;
+  for i := 0 to High(Self) do
+    for j := 0 to High(Self[i]) do
+      Result[r.Increase] := Self[i][j];
 end;
 
 {==============================================================================]
