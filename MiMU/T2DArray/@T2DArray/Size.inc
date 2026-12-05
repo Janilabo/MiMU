@@ -1,5 +1,6 @@
 {$IFDEF HELPERS}
 function Lengths: TIntegerArray; overload;
+function Lengths(var dest: TIntegerArray): Int64; overload;
 
 function Alloc(const sSize: Integer = 1): Integer; overload;
 function Fit: Integer; overload;
@@ -23,6 +24,7 @@ function Sized: Int64; overload;
 function Total: Int64; overload;
 function Totalen: Int64; overload;
 function Totaling: Int64; overload;
+function Totally: Int64; overload;
 {$ENDIF}
 
 {$IFDEF IMPLEMENTATION}
@@ -37,6 +39,25 @@ var
 begin
   for r := 0 to Result.Alloc(Self.Length) do
     Result[r] := Self[r].Length;
+end;
+
+{==============================================================================]
+  <Lengths>
+  @action: Stores the length of each row in dest and returns the total element count across the 2D array.
+  @note: Resizes dest to match Self.Length if needed; uses Int64 for total count and case-insensitive identifier dest.
+[==============================================================================}
+function M2DArrayHelper.Lengths(var dest: TIntegerArray): Int64; overload;
+var
+  i: Integer;
+begin
+  Result := 0;
+  if (dest.Length <> Self.Length) then
+    SetLength(dest, Self.Length);
+  for i := 0 to High(Self) do
+  begin
+    dest[i] := Self[i].Length;
+    Inc(Result, dest[i]);
+  end;
 end;
 
 {==============================================================================]
@@ -358,5 +379,15 @@ begin
   Result := 0;
   for r in Self do
     Inc(Result, r.Length);
+end;
+
+{==============================================================================]
+  <Totally>
+  @action: Returns the total number of elements across all rows in the 2D array.
+  @note: Computes each row's length via Self.Lengths and sums the resulting counts into an Int64.
+[==============================================================================}
+function M2DArrayHelper.Totally: Int64; overload;
+begin
+  Result := Self.Lengths.Summed;
 end;
 {$ENDIF}

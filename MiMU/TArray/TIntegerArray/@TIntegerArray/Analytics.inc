@@ -3,6 +3,10 @@ function Density: Double; overload;
 function LeastFreq(const null: Integer = -2147483648): Integer; overload;
 function MostFreq(const null: Integer = -2147483648): Integer; overload;
 function Saturated: Double; overload;
+
+function Summa: Int64; overload;
+function Summary(out sMin, sMax: Integer): Int64; overload;
+function Summed: Int64; overload;
 {$ENDIF}
 
 {$IFDEF IMPLEMENTATION}
@@ -135,6 +139,71 @@ begin
       Result := (m.Count / r.Size);
   finally
     m.Free;
+  end;
+end;
+
+{==============================================================================]
+  <Summa>
+  @action: Returns the sum of all elements in the integer array.
+  @note: Returns 0 for an empty array; based on 4x loop unrolling.
+         Uses helper methods (Increment, Increase) with Int64 accumulation to avoid 32-bit overflow.
+[==============================================================================}
+function TIntegerArrayHelper.Summa: Int64; overload;
+var
+  i, h: Integer;
+begin
+  Result := 0;
+  h := High(Self);
+  i := -4;
+  while ((i.Increment(4) + 3) <= h) do
+    Result := (Result + Self[i] + Self[i + 1] + Self[i + 2] + Self[i + 3]);
+  while (i <= h) do
+    Result := (Result + Self[i.Increase]);
+end;
+
+{==============================================================================]
+  <Summary>
+  @action: Computes the sum of all elements while outputting the minimum and maximum values.
+  @note: Returns 0 for an empty array;
+         assigns sMin and sMax to Self[0] initially and updates via Accrete on new min/max
+		 (watch for sMin/sMax assignment from Accrete return value) or Inc(Result, Self[i]) otherwise.
+[==============================================================================}
+function TIntegerArrayHelper.Summary(out sMin, sMax: Integer): Int64; overload;
+var
+  i: Integer;
+begin
+  if (Self.Length = 0) then
+    Exit(0);
+  Result := Self[0];
+  sMin := Self[0];
+  sMax := Self[0];
+  for i := 1 to High(Self) do
+    if (Self[i] < sMin) then
+      sMin := Result.Accrete(Self[i])
+    else if (Self[i] > sMax) then
+      sMax := Result.Accrete(Self[i])
+	else
+	  Inc(Result, Self[i]);
+end;
+
+{==============================================================================]
+  <Summed>
+  @action: Returns the sum of all elements in the integer array.
+  @note: Returns 0 for an empty array; uses pointer arithmetic and Int64 to avoid 32-bit overflow.
+[==============================================================================}
+function TIntegerArrayHelper.Summed: Int64; overload;
+var
+  p, e: PInteger;
+begin
+  Result := 0;
+  if (Self.Length = 0) then
+    Exit;
+  p := @Self[0];
+  e := (p + Self.Length);
+  while (p < e) do
+  begin
+    Inc(Result, p^);
+    Inc(p);
   end;
 end;
 {$ENDIF}
