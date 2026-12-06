@@ -10,6 +10,7 @@
 {$I @Type/Search.inc}
 
 {$IFDEF Sortable}
+{$I @Type/Sortable/Adjust.inc}
 {$I @Type/Sortable/Central.inc}
 {$I @Type/Sortable/Comparison.inc}
 {$I @Type/Sortable/Extrema.inc}
