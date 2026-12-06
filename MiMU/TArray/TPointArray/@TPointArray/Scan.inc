@@ -3,6 +3,9 @@ function Xvalued(const value: Integer): TIntegerArray; overload;
 function Xvalued(const values: TIntegerArray): TIntegerArray; overload;
 function Yvalued(const value: Integer): TIntegerArray; overload;
 function Yvalued(const values: TIntegerArray): TIntegerArray; overload;
+
+function Scan(const area: TBox): TIntegerArray; overload;
+function Scan(const area: TCircle): TIntegerArray; overload;
 {$ENDIF}
 
 {$IFDEF IMPLEMENTATION}
@@ -97,6 +100,40 @@ begin
   for i := 0 to High(Self) do
     if v.BinaryContains(Self[i].Y) then
       Result[r.Increase] := i;
+  SetLength(Result, r);
+end;
+
+{==============================================================================]
+  <Scan>
+  @action: Returns the indices of all points in the TPointArray that lie inside area (TBox).
+  @note: Bounds are inclusive. Preserves ascending index order.
+[==============================================================================}
+function TPointArrayHelper.Scan(const area: TBox): TIntegerArray; overload;
+var
+  i, r: Integer;
+begin
+  r := 0;
+  if (Self.Length > 0) then
+    for i := 0 to Result.Alloc(Self.Length) do
+      if area.Contains(Self[i]) then
+        Result[r.Increase] := i;
+  SetLength(Result, r);
+end;
+
+{==============================================================================]
+  <Scan>
+  @action: Returns the indices of all points in the TPointArray that lie inside area (TCircle).
+  @note: Boundary points are included. Preserves ascending index order.
+[==============================================================================}
+function TPointArrayHelper.Scan(const area: TCircle): TIntegerArray; overload;
+var
+  i, r: Integer;
+begin
+  r := 0;
+  if (Self.Length > 0) then
+    for i := 0 to Result.Alloc(Self.Length) do
+      if area.Contains(Self[i]) then
+        Result[r.Increase] := i;
   SetLength(Result, r);
 end;
 {$ENDIF}
