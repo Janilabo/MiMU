@@ -8,6 +8,7 @@ function Downlength(const N: UInt32 = 1): Integer; overload;
 function Fit: Integer; overload;
 function Fit(const aSize: Integer): Integer; overload;
 function Fit(const aBounds: TRange): Integer; overload;
+function Fize(const sSize: UInt32 = 1): Integer; overload;
 function Footprint(const asBytes: Boolean = False): Int64; overload;
 function GetLength: Integer; overload;
 function GetSize: Integer; overload;
@@ -208,6 +209,24 @@ begin
       Result := l;	
   if (Result <> l) then
     SetLength(Self, Result);
+end;
+
+{==============================================================================]
+  <Fize>
+  @action: Resizes Self to sSize elements and returns the signed change in
+           length (sSize - old length): positive when Self grew, negative when
+           it shrank, 0 when the size was already sSize.
+  @note: Mutating. Growing leaves the new tail uninitialized for unmanaged
+         types (zeroed for managed ones); shrinking discards the trailing
+         elements. The delta is computed before the resize. sSize defaults to
+         1, so a bare Fize reduces or extends Self to exactly one element.
+         Compare SetSize (returns the new length) and Alloc (returns
+         High(Self)).
+[==============================================================================}
+function MArrayHelper.Fize(const sSize: UInt32 = 1): Integer; overload;
+begin
+  Result := (sSize - Self.Length);
+  SetLength(Self, sSize);
 end;
 
 {==============================================================================]

@@ -89,6 +89,7 @@
 {$I @TArray/Sortable/Ternary.inc}
 {$I @TArray/Sortable/Trajectory.inc}
 {$I @TArray/Sortable/Trend.inc}
+{$I @TArray/Sortable/Trichotomy.inc}
 {$I @TArray/Sortable/Validation.inc}
 {$I @TArray/Sortable/Verify.inc}
 
