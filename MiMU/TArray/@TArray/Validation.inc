@@ -28,6 +28,8 @@ function Symmetrical: Boolean; overload;
 function Uniform: Boolean; overload;
 function Uniform(const item: MType): Boolean; overload;
 function Unisole: Boolean; overload;
+function Unitary: Boolean; overload;
+function Univalent: Boolean; overload;
 {$ENDIF}
 
 {$IFDEF IMPLEMENTATION}
@@ -503,29 +505,6 @@ begin
 end;
 
 {==============================================================================]
-  <Unisole>
-  @action: Returns true if arr contains any duplicates in it.
-  @note: None.
-[==============================================================================}
-function MArrayHelper.Unisole: Boolean; overload;
-var
-  d: specialize TDictionary<MType, Boolean>;
-  s: MType;
-begin
-  d := specialize TDictionary<MType, Boolean>.Create;
-  try
-    for s in Self do
-      if d.ContainsKey(s) then
-        Exit(False)
-      else
-        d.Add(s, True);
-    Result := True;
-  finally
-    d.Free;
-  end;
-end;
-
-{==============================================================================]
   <Uniform>
   @action: Returns true if arr is consistent with only 1 item.
   @note: Returns True with empty arrays!
@@ -552,6 +531,66 @@ begin
   for i := 0 to High(Self) do
     if (Self[i] <> item) then
       Exit(False);
+  Result := True;
+end;
+
+{==============================================================================]
+  <Unisole>
+  @action: Returns true if arr contains any duplicates in it.
+  @note: None.
+[==============================================================================}
+function MArrayHelper.Unisole: Boolean; overload;
+var
+  d: specialize TDictionary<MType, Boolean>;
+  s: MType;
+begin
+  d := specialize TDictionary<MType, Boolean>.Create;
+  try
+    for s in Self do
+      if d.ContainsKey(s) then
+        Exit(False)
+      else
+        d.Add(s, True);
+    Result := True;
+  finally
+    d.Free;
+  end;
+end;
+
+{==============================================================================]
+  <Unitary>
+  @action: Checks whether all elements in the array are unique (contain no duplicates).
+  @note: Returns True for empty or single-element arrays; uses a hash dictionary for O(n) average time and O(n) memory.
+[==============================================================================}
+function MArrayHelper.Unitary: Boolean; overload;
+var
+  d: specialize TDictionary<MType, Boolean>;
+  i: Integer;
+begin
+  d := specialize TDictionary<MType, Boolean>.Create(Self.Length);
+  try
+    for i := 0 to High(Self) do
+      if not d.TryAdd(Self[i], True) then
+        Exit(False);
+  finally
+    d.Free;
+  end;
+  Result := True;
+end;
+
+{==============================================================================]
+  <Univalent>
+  @action: Checks whether all elements in the array are unique (contain no duplicates).
+  @note: Returns True for empty or single-element arrays; uses an O(n^2) nested comparison via `=`.
+[==============================================================================}
+function MArrayHelper.Univalent: Boolean; overload;
+var
+  i, j: Integer;
+begin
+  for i := 0 to (High(Self) - 1) do
+    for j := (i + 1) to High(Self) do
+      if (Self[i] = Self[j]) then
+        Exit(False);
   Result := True;
 end;
 {$ENDIF}

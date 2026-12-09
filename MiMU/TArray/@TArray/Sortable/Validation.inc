@@ -3,6 +3,7 @@ function AllDifferent: Boolean; overload;
 function Echo: Boolean; overload;
 function Injective(const isSorted: Boolean = False): Boolean; overload;
 function IsInjective(const isSorted: Boolean = False): Boolean; overload;
+function IsUnique: Boolean; overload;
 function Pure(const allowed: MArray): Boolean; overload;
 function Unial: Boolean; overload;
 function Unicity: Boolean; overload;
@@ -132,6 +133,28 @@ begin
     if (Self[i] = Self[i - 1]) then
       Exit(False);
   Result := True;
+end;
+
+{==============================================================================]
+  <IsUnique>
+  @action: Checks whether every element of Self occurs exactly once, by building
+           a sorted set of the elements seen so far and stopping at the first repeat.
+  @note: Non-mutating; Self does not need to be sorted. Ordered-only tier (relies on
+         BinarySupply, so only <, > and = are needed). Empty and single-element
+         arrays are unique. Early exit: best case is O(1) when the repeat is among
+         the first elements visited (the scan runs from High down to 0). Comparisons
+         are O(n log n), but insertion shifting makes the worst case O(n^2) moves.
+[==============================================================================}
+function MArrayHelper.IsUnique: Boolean; overload;
+var
+  s: MArray;
+  i: Integer;
+begin
+  s := [];
+  for i := High(Self) downto 0 do
+    if not s.BinarySupply(Self[i]) then
+      Break;
+  Result := (s.Length = Self.Length);
 end;
 
 {==============================================================================]

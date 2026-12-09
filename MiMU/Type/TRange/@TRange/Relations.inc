@@ -14,6 +14,8 @@ function Neighbour(const b: TRange): Boolean; overload;
 function Follows(const r: TRange): Boolean; overload;
 function Precedes(const r: TRange): Boolean; overload;
 
+function Collides(const other: TRange): Boolean; overload;
+function Colliding(const other: TRange): Boolean;
 function Gapless(const r: TRange): Boolean; overload;
 function Intersects(const target: TRange): Boolean; overload;
 function Intersects(const target: Integer): Boolean; overload;
@@ -77,6 +79,31 @@ end;
 function TRange.Adjacent(const other: TRange): Boolean; overload;
 begin
   Result := ((Abs(Self.stop - other.start) = 1) or (Abs(other.stop - Self.start) = 1));
+end;
+
+{==============================================================================]
+  <Collides>
+  @action: Checks whether this range overlaps with another range, handling reversed/descending bounds.
+  @note: Uses a 2-bit flag from `(Self.start > Self.stop)` and `(other.start > other.stop)` to test non-overlap across ascending/descending pairs.
+[==============================================================================}
+function TRange.Collides(const other: TRange): Boolean; overload;
+begin
+  case TBooleanArray([(Self.start > Self.stop), (other.start > other.stop)]).ToBits of
+    0: Result := not ((Self.stop < other.start) or (Self.start > other.stop));
+    1: Result := not ((Self.stop < other.stop) or (Self.start > other.start));
+    2: Result := not ((Self.start < other.start) or (Self.stop > other.stop));
+    3: Result := not ((Self.start < other.stop) or (Self.stop > other.start));
+  end;
+end;
+
+{==============================================================================]
+  <Colliding>
+  @action: Checks whether this range overlaps with range `other` (including touching bounds).
+  @note: Uses sign-product of (Minimum - other.Maximum) and (Maximum - other.Minimum) <= 0;
+[==============================================================================}
+function TRange.Colliding(const other: TRange): Boolean;
+begin
+  Result := (((Self.Minimum - other.Maximum) * (Self.Maximum - other.Minimum)) <= 0);
 end;
 
 {==============================================================================]
