@@ -6,6 +6,11 @@ function ExtractBy(const aBox: TBox): TPointArray; overload;
 function Filter(const aBox: TBox): TPointArray; overload;
 function FilterBox(const aBox: TBox): TPointArray; overload;
 function FilterBy(const aBox: TBox): TPointArray; overload;
+
+function XLesser(const target: Integer; var remainder: TPointArray; const inclusive: Boolean = False): TPointArray; overload;
+function XGreater(const target: Integer; var remainder: TPointArray; const inclusive: Boolean = False): TPointArray; overload;
+function YLesser(const target: Integer; var remainder: TPointArray; const inclusive: Boolean = False): TPointArray; overload;
+function YGreater(const target: Integer; var remainder: TPointArray; const inclusive: Boolean = False): TPointArray; overload;
 {$ENDIF}
 
 {$IFDEF IMPLEMENTATION}
@@ -115,5 +120,121 @@ begin
   for i := High(Self) downto 0 do
     if not (Self[i] in aBox) then
 	  Result[r.Decrement] := Self[i];
+end;
+
+{==============================================================================]
+  <XLesser>
+  @action: Partitions points into those with X less than (or equal to, if inclusive) `target` as Result and all other points into `remainder`.
+  @note: Preallocates both arrays to `Self.Length` and trims them to counts `a` and `b` via `Fize`; runs in O(n) time and O(n) memory.
+[==============================================================================}
+function TPointArrayHelper.XLesser(const target: Integer; var remainder: TPointArray; const inclusive: Boolean = False): TPointArray; overload;
+var
+  i, a, b: Integer;
+begin
+  a := 0;
+  b := 0;
+  case inclusive of
+    False:
+    for i := 0 to Result.Alloc(remainder.SetSize(Self.Length)) do
+      if (Self[i].X < target) then
+        Result[a.Increase] := Self[i]
+      else
+        remainder[b.Increase] := Self[i];
+    True:
+	for i := 0 to Result.Alloc(remainder.SetSize(Self.Length)) do
+      if (Self[i].X <= target) then
+        Result[a.Increase] := Self[i]
+      else
+        remainder[b.Increase] := Self[i];
+  end;
+  Result.Fize(a);
+  remainder.Fize(b);
+end;
+
+{==============================================================================]
+  <XGreater>
+  @action: Partitions points into those with X greater than (or equal to, if inclusive) `target` as Result and all other points into `remainder`.
+  @note: Preallocates both arrays to `Self.Length` and trims them to counts `a` and `b` via `Fize`; runs in O(n) time and O(n) memory.
+[==============================================================================}
+function TPointArrayHelper.XGreater(const target: Integer; var remainder: TPointArray; const inclusive: Boolean = False): TPointArray; overload;
+var
+  i, a, b: Integer;
+begin
+  a := 0;
+  b := 0;
+  case inclusive of
+    False:
+    for i := 0 to Result.Alloc(remainder.SetSize(Self.Length)) do
+      if (Self[i].X > target) then
+        Result[a.Increase] := Self[i]
+      else
+        remainder[b.Increase] := Self[i];
+	True:
+	for i := 0 to Result.Alloc(remainder.SetSize(Self.Length)) do
+      if (Self[i].X >= target) then
+        Result[a.Increase] := Self[i]
+      else
+        remainder[b.Increase] := Self[i];
+  end;
+  Result.Fize(a);
+  remainder.Fize(b);
+end;
+
+{==============================================================================]
+  <YLesser>
+  @action: Partitions points into those with Y less than (or equal to, if inclusive) `target` as Result and all other points into `remainder`.
+  @note: Preallocates both arrays to `Self.Length` and trims them to counts `a` and `b` via `Fize`; runs in O(n) time and O(n) memory.
+[==============================================================================}
+function TPointArrayHelper.YLesser(const target: Integer; var remainder: TPointArray; const inclusive: Boolean = False): TPointArray; overload;
+var
+  i, a, b: Integer;
+begin
+  a := 0;
+  b := 0;
+  case inclusive of
+    False:
+    for i := 0 to Result.Alloc(remainder.SetSize(Self.Length)) do
+      if (Self[i].Y < target) then
+        Result[a.Increase] := Self[i]
+      else
+        remainder[b.Increase] := Self[i];
+	True:
+	for i := 0 to Result.Alloc(remainder.SetSize(Self.Length)) do
+      if (Self[i].Y <= target) then
+        Result[a.Increase] := Self[i]
+      else
+        remainder[b.Increase] := Self[i];
+  end;
+  Result.Fize(a);
+  remainder.Fize(b);
+end;
+
+{==============================================================================]
+  <YGreater>
+  @action: Partitions points into those with Y greater than (or equal to, if inclusive) `target` as Result and all other points into `remainder`.
+  @note: Preallocates both arrays to `Self.Length` and trims them to counts `a` and `b` via `Fize`; runs in O(n) time and O(n) memory.
+[==============================================================================}
+function TPointArrayHelper.YGreater(const target: Integer; var remainder: TPointArray; const inclusive: Boolean = False): TPointArray; overload;
+var
+  i, a, b: Integer;
+begin
+  a := 0;
+  b := 0;
+  case inclusive of
+    False:
+    for i := 0 to Result.Alloc(remainder.SetSize(Self.Length)) do
+      if (Self[i].Y > target) then
+        Result[a.Increase] := Self[i]
+      else
+        remainder[b.Increase] := Self[i];
+	True:
+	for i := 0 to Result.Alloc(remainder.SetSize(Self.Length)) do
+      if (Self[i].Y >= target) then
+        Result[a.Increase] := Self[i]
+      else
+        remainder[b.Increase] := Self[i];
+  end;
+  Result.Fize(a);
+  remainder.Fize(b);
 end;
 {$ENDIF}
