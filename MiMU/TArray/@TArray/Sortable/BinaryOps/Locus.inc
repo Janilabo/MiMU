@@ -22,9 +22,17 @@ function BinarySector(const target: MType; const oAscending: Boolean = True): TR
 
 function BinaryBarrier(const aMin, aMax: MType; const oAscending: Boolean = True): TRange; overload;
 function BinaryBarrier(const target: MType; const oAscending: Boolean = True): TRange; overload;
+function BinaryLand(const aMin, aMax: MType; const oAscending: Boolean = True): TRange; overload;
+function BinaryLand(const item: MType; const oAscending: Boolean = True): TRange; overload;
+
+function BinaryHighland(const item: MType; const oAscending: Boolean = True): TRange; overload;
+function BinaryLowland(const item: MType; const oAscending: Boolean = True): TRange; overload;
 
 function Bisected(const item: MType; const oAscending: Boolean = True): TRange; overload;
 function Bisection(const item: MType; const oAscending: Boolean = True): TRange; overload;
+
+function BinaryTerrain(const aMin, aMax: MType; var iLower, iHigher: TRange; const oAscending: Boolean = True): TRange; overload;
+function BinaryTerrain(const item: MType; var iLower, iHigher: TRange; const oAscending: Boolean = True): TRange; overload;
 {$ENDIF}
 
 {$IFDEF IMPLEMENTATION}
@@ -1011,6 +1019,192 @@ begin
 end;
 
 {==============================================================================]
+  <BinaryLand>
+  @action: Returns the inclusive index range of all elements whose value lies within [aMin, aMax] in a sorted array.
+  @note: Requires the array to be sorted according to `oAscending`.
+         Two independent boundary binary searches, O(log N) total; the second search starts from the first one's result.
+         aMin and aMax do not need to exist in the array, and are swapped if given in the wrong order.
+         Returns (-1, -1) if no element falls within the range or the array is empty.
+[==============================================================================}
+function MArrayHelper.BinaryLand(const aMin, aMax: MType; const oAscending: Boolean = True): TRange; overload;
+var
+  l, r, m, h, a: Integer;
+  x, y: MType;
+begin
+  h := High(Self);
+  if (h < 0) then
+    Exit(TRange.Construct(-1, -1));
+  if (aMin > aMax) then
+  begin
+    x := aMax;
+    y := aMin;
+  end else
+  begin
+    x := aMin;
+    y := aMax;
+  end;
+  l := 0;
+  r := (h + 1);
+  case oAscending of
+    True:
+    begin
+      while (l < r) do
+      begin
+        m := (l + ((r - l) div 2));
+        if (Self[m] < x) then
+          l := (m + 1)
+        else
+          r := m;
+      end;
+      a := l;
+      r := (h + 1);
+      while (l < r) do
+      begin
+        m := (l + ((r - l) div 2));
+        if (Self[m] <= y) then
+          l := (m + 1)
+        else
+          r := m;
+      end;
+    end;
+    False:
+    begin
+      while (l < r) do
+      begin
+        m := (l + ((r - l) div 2));
+        if (Self[m] > y) then
+          l := (m + 1)
+        else
+          r := m;
+      end;
+      a := l;
+      r := (h + 1);
+      while (l < r) do
+      begin
+        m := (l + ((r - l) div 2));
+        if (Self[m] >= x) then
+          l := (m + 1)
+        else
+          r := m;
+      end;
+    end;
+  end;
+  if (a < l) then
+    Result := TRange.Construct(a, (l - 1))
+  else
+    Result := TRange.Construct(-1, -1);
+  if (aMin > aMax) then
+    Result.Reverse;
+end;
+
+{==============================================================================]
+  <BinaryLand>
+  @action: Returns the inclusive index range of all elements equal to `item` in a sorted array.
+  @note: Delegates to the range overload with aMin = aMax = item. O(log N).
+         Returns (-1, -1) if `item` is not present.
+[==============================================================================}
+function MArrayHelper.BinaryLand(const item: MType; const oAscending: Boolean = True): TRange; overload;
+begin
+  Result := Self.BinaryLand(item, item, oAscending);
+end;
+
+{==============================================================================]
+  <BinaryHighland>
+  @action: Returns the inclusive index range of all elements strictly higher than `item` in a sorted array.
+  @note: Requires the array to be sorted according to `oAscending`.
+         Performs a single boundary binary search in O(log N) time.
+         Ascending: higher values occupy the back of the array (bound..High).
+         Descending: higher values occupy the front of the array (0..bound-1).
+         Returns (-1, -1) if no higher elements exist or the array is empty.
+[==============================================================================}
+function MArrayHelper.BinaryHighland(const item: MType; const oAscending: Boolean = True): TRange; overload;
+var
+  l, r, m, h: Integer;
+begin
+  h := High(Self);
+  l := 0;
+  r := (h + 1);
+  case oAscending of
+    True:
+    begin
+      while (l < r) do
+      begin
+        m := (l + ((r - l) div 2));
+        if (Self[m] <= item) then
+          l := (m + 1)
+        else
+          r := m;
+      end;
+      if (l > h) then
+        Exit(TRange.Construct(-1, -1));
+      Result := TRange.Construct(l, h);
+    end;
+    False:
+    begin
+      while (l < r) do
+      begin
+        m := (l + ((r - l) div 2));
+        if (Self[m] > item) then
+          l := (m + 1)
+        else
+          r := m;
+      end;
+      if (l = 0) then
+        Exit(TRange.Construct(-1, -1));
+      Result := TRange.Construct(0, (l - 1));
+    end;
+  end;
+end;
+
+{==============================================================================]
+  <BinaryLowland>
+  @action: Returns the inclusive index range of all elements strictly lower than `item` in a sorted array.
+  @note: Requires the array to be sorted according to `oAscending`.
+         Performs a single boundary binary search in O(log N) time.
+         Ascending: lower values occupy the front of the array (0..bound-1).
+         Descending: lower values occupy the back of the array (bound..High).
+         Returns (-1, -1) if no lower elements exist or the array is empty.
+[==============================================================================}
+function MArrayHelper.BinaryLowland(const item: MType; const oAscending: Boolean = True): TRange; overload;
+var
+  l, r, m, h: Integer;
+begin
+  h := High(Self);
+  l := 0;
+  r := (h + 1);
+  case oAscending of
+    True:
+    begin
+      while (l < r) do
+      begin
+        m := (l + ((r - l) div 2));
+        if (Self[m] < item) then
+          l := (m + 1)
+        else
+          r := m;
+      end;
+      if (l = 0) then
+        Exit(TRange.Construct(-1, -1));
+      Result := TRange.Construct(0, (l - 1));
+    end;
+    False:
+    begin
+      while (l < r) do
+      begin
+        m := (l + ((r - l) div 2));
+        if (Self[m] >= item) then
+          l := (m + 1)
+        else
+          r := m;
+      end;
+      if (l > h) then
+        Exit(TRange.Construct(-1, -1));
+      Result := TRange.Construct(l, h);
+    end;
+  end;
+end;
+
+{==============================================================================]
   <Bisected>
   @action: Returns the full insertion range of `item` in a sorted array as a
            TRange, computing both edges in one interleaved pass rather than
@@ -1084,5 +1278,130 @@ end;
 function MArrayHelper.Bisection(const item: MType; const oAscending: Boolean = True): TRange; overload;
 begin
   Result := TRange.Construct(Self.BisectLeft(item, oAscending), Self.BisectRight(item, oAscending));
+end;
+
+{==============================================================================]
+  <BinaryTerrain>
+  @action: Splits a sorted array around the value band [aMin, aMax]: returns the index range of the elements within the band, and the ranges of everything lower and everything higher through iLower and iHigher.
+  @note: Requires the array to be sorted according to `oAscending`.
+         Two boundary binary searches, O(log N) total; the second search starts from the first one's result.
+         aMin and aMax do not need to exist in the array.
+         iLower/iHigher are value-semantic, not positional: with oAscending = False, iHigher is the front of the array and iLower the back.
+         Direction follows the caller: if aMin > aMax, all three ranges are returned reversed (start > stop); otherwise they are ascending.
+         A range with no elements is (-1, -1). The three ranges are disjoint and together cover 0..High(Self).
+         An empty array gives (-1, -1) for all three. Check Result.start = -1 to tell whether anything landed in the band.
+[==============================================================================}
+function MArrayHelper.BinaryTerrain(const aMin, aMax: MType; var iLower, iHigher: TRange; const oAscending: Boolean = True): TRange; overload;
+var
+  l, r, m, h, a: Integer;
+  x, y: MType;
+  f, b: TRange;
+begin
+  h := High(Self);
+  f := TRange.Construct(-1, -1);
+  Result := f;
+  b := f;
+  if (h >= 0) then
+  begin
+    if (aMin > aMax) then
+    begin
+      x := aMax;
+      y := aMin;
+    end else
+    begin
+      x := aMin;
+      y := aMax;
+    end;
+    l := 0;
+    r := (h + 1);
+    case oAscending of
+      True:
+      begin
+        while (l < r) do
+        begin
+          m := (l + ((r - l) div 2));
+          if (Self[m] < x) then
+            l := (m + 1)
+          else
+            r := m;
+        end;
+        a := l;
+        r := (h + 1);
+        while (l < r) do
+        begin
+          m := (l + ((r - l) div 2));
+          if (Self[m] <= y) then
+            l := (m + 1)
+          else
+            r := m;
+        end;
+      end;
+      False:
+      begin
+        while (l < r) do
+        begin
+          m := (l + ((r - l) div 2));
+          if (Self[m] > y) then
+            l := (m + 1)
+          else
+            r := m;
+        end;
+        a := l;
+        r := (h + 1);
+        while (l < r) do
+        begin
+          m := (l + ((r - l) div 2));
+          if (Self[m] >= x) then
+            l := (m + 1)
+          else
+            r := m;
+        end;
+      end;
+    end;
+    case (aMin > aMax) of
+      False:
+      begin
+        if (a < l) then
+          Result := TRange.Construct(a, (l - 1));
+        if (a > 0) then
+          f := TRange.Construct(0, (a - 1));
+        if (l <= h) then
+          b := TRange.Construct(l, h);
+      end;
+      True:
+      begin
+        if (a < l) then
+          Result := TRange.Construct((l - 1), a);
+        if (a > 0) then
+          f := TRange.Construct((a - 1), 0);
+        if (l <= h) then
+          b := TRange.Construct(h, l);
+      end;
+    end;
+  end;
+  case oAscending of
+    True:
+    begin
+      iLower := f;
+      iHigher := b;
+    end;
+    False:
+    begin
+      iLower := b;
+      iHigher := f;
+    end;
+  end;
+end;
+
+{==============================================================================]
+  <BinaryTerrain>
+  @action: Splits a sorted array around `item`: returns the index range of the elements equal to `item`, and the ranges of everything lower and everything higher through iLower and iHigher.
+  @note: Delegates to the band overload with aMin = aMax = item. O(log N).
+         If `item` is absent, Result is (-1, -1), but iLower and iHigher still split the array correctly around where `item` would sit.
+         Ranges are always returned in ascending direction here, since aMin = aMax.
+[==============================================================================}
+function MArrayHelper.BinaryTerrain(const item: MType; var iLower, iHigher: TRange; const oAscending: Boolean = True): TRange; overload;
+begin
+  Result := Self.BinaryTerrain(item, item, iLower, iHigher, oAscending);
 end;
 {$ENDIF}
