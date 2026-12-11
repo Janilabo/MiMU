@@ -150,6 +150,7 @@
 {$I @TArray/Sortable/BinaryOps/Search.inc}
 {$I @TArray/Sortable/BinaryOps/Selection.inc}
 {$I @TArray/Sortable/BinaryOps/Sort.inc}
+{$I @TArray/Sortable/BinaryOps/Trichotomy.inc}
 {$I @TArray/Sortable/BinaryOps/Validation.inc}
 {$I @TArray/Sortable/BinaryOps/Verify.inc}
 

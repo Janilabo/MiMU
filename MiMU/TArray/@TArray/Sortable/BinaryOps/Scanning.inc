@@ -277,7 +277,7 @@ var
   i: Integer;
   r: TRange;
 begin
-  r := Self.BinaryBracket(aMin, aMax, oAscending);
+  r := Self.BinaryBarrier(aMin, aMax, oAscending);
   if ((r.start = -1) or (r.stop = -1)) then
     Exit([]);
   for i := 0 to Result.Alloc(r.Size) do

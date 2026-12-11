@@ -20,7 +20,8 @@ function BinaryPincer(const item: MType; const oAscending: Boolean = True): TRan
 function BinaryRelay(const target: MType; const oAscending: Boolean = True): TRange; overload;
 function BinarySector(const target: MType; const oAscending: Boolean = True): TRange; overload;
 
-function BinaryBracket(const aMin, aMax: MType; const oAscending: Boolean = True): TRange; overload;
+function BinaryBarrier(const aMin, aMax: MType; const oAscending: Boolean = True): TRange; overload;
+function BinaryBarrier(const target: MType; const oAscending: Boolean = True): TRange; overload;
 
 function Bisected(const item: MType; const oAscending: Boolean = True): TRange; overload;
 function Bisection(const item: MType; const oAscending: Boolean = True): TRange; overload;
@@ -967,12 +968,12 @@ begin
 end;
 
 {==============================================================================]
-  <BinaryBracket>
+  <BinaryBarrier>
   @action: Uses binary search to locate the inclusive index bounds [`start`, `stop`] of all elements falling within the range [`aMin`, `aMax`] in a sorted array, returning them as a `TRange`.
   @note: Executes in O(log N) time using `BinaryBoundMin` and `BinaryBoundMax`. Handles both ascending and descending sorted arrays via `oAscending`,
          invalidating the range (`Result.start := -1; Result.stop := -1`) if either boundary is not found or out of bounds.
 [==============================================================================}
-function MArrayHelper.BinaryBracket(const aMin, aMax: MType; const oAscending: Boolean = True): TRange; overload;
+function MArrayHelper.BinaryBarrier(const aMin, aMax: MType; const oAscending: Boolean = True): TRange; overload;
 begin
   case oAscending of
     True:
@@ -996,6 +997,17 @@ begin
         Result.start := -1;
     end;
   end;
+end;
+
+{==============================================================================]
+  <BinaryBarrier>
+  @action: Uses binary search to locate the inclusive index bounds [`start`, `stop`] of all elements matching `target` in a sorted array, returning them as a `TRange`.
+  @note: Executes in O(log N) time by delegating to the range overload with `aMin = target` and `aMax = target`. Handles both ascending and descending sorted arrays via `oAscending`,
+         invalidating the range (`Result.start := -1; Result.stop := -1`) if `target` is not found or out of bounds.
+[==============================================================================}
+function MArrayHelper.BinaryBarrier(const target: MType; const oAscending: Boolean = True): TRange; overload;
+begin
+  Result := Self.BinaryBarrier(target, target, oAscending);
 end;
 
 {==============================================================================]

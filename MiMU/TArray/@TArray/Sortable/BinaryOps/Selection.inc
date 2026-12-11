@@ -24,6 +24,11 @@ function BinaryFilterifyMin(const target: MType; const oAscending: Boolean = Tru
 
 function BinaryKeep(const items: MArray; const oAscending: Boolean = True): MArray; overload;
 function BinarySkip(const items: MArray; const oAscending: Boolean = True): MArray; overload;
+
+function BinaryAbovers(const target: MType; const oAscending: Boolean = True): MArray; overload;
+function BinaryBelowers(const target: MType; const oAscending: Boolean = True): MArray; overload;
+function BinaryLowers(const target: MType; const oAscending: Boolean = True): MArray; overload;
+function BinaryUppers(const target: MType; const oAscending: Boolean = True): MArray; overload;
 {$ENDIF}
 
 {$IFDEF IMPLEMENTATION}
@@ -804,5 +809,225 @@ begin
   while (i < l) do
     Result[r.Increase] := Self[i.Increase];
   SetLength(Result, r);
+end;
+
+{==============================================================================]
+  <BinaryAbovers>
+  @action: Uses binary search to extract all elements strictly greater than `target` from a sorted array into a new array.
+  @note: Locates the boundary index in O(log N) time and copies the matching slice in O(K) time (where K is the number of matched elements).
+         Supports ascending and descending order via `oAscending`, returning an empty array (`[]`) if the array is empty or no element is greater than `target`.
+[==============================================================================}
+function MArrayHelper.BinaryAbovers(const target: MType; const oAscending: Boolean = True): MArray; overload;
+var
+  l, h, m, c, i: Integer;
+  s: TRange;
+begin
+  if (Self.Length = 0) then
+    Exit([]);
+  s := TRange.Construct(Low(Self), High(Self));
+  l := s.start;
+  h := s.stop;
+  c := -1;
+  case oAscending of
+    True:
+    begin
+      while (l <= h) do
+      begin
+        m := (l + (h - l) div 2);
+        if (Self[m] > target) then
+        begin
+          c := m;
+          h := (m - 1);
+        end else
+          l := (m + 1);
+      end;
+      if (c = -1) then
+        Exit([]);
+      for i := 0 to Result.Alloc(s.stop - c + 1) do
+        Result[i] := Self[c + i];
+    end;
+    False:
+    begin
+      while (l <= h) do
+      begin
+        m := (l + (h - l) div 2);
+        if (Self[m] > target) then
+        begin
+          c := m;
+          l := (m + 1);
+        end else
+          h := (m - 1);
+      end;
+      if (c = -1) then
+        Exit([]);
+      for i := 0 to Result.Alloc(c - s.start + 1) do
+        Result[i] := Self[s.start + i];
+    end;
+  end;
+end;
+
+{==============================================================================]
+  <BinaryBelowers>
+  @action: Uses binary search to extract all elements strictly less than `target` from a sorted array into a new `MArray`.
+  @note: Locates the boundary index in O(log N) time and copies the matching slice in O(K) time (where K is the number of matched elements).
+         Supports ascending and descending order via `oAscending`, returning an empty array (`[]`) if the array is empty or no element is less than `target`.
+[==============================================================================}
+function MArrayHelper.BinaryBelowers(const target: MType; const oAscending: Boolean = True): MArray; overload;
+var
+  l, h, m, c, i: Integer;
+  s: TRange;
+begin
+  if (Self.Length = 0) then
+    Exit([]);
+  s := TRange.Construct(Low(Self), High(Self));
+  l := s.start;
+  h := s.stop;
+  c := -1;
+  case oAscending of
+    True:
+    begin
+      while (l <= h) do
+      begin
+        m := (l + (h - l) div 2);
+        if (Self[m] < target) then
+        begin
+          c := m;
+          l := (m + 1);
+        end else
+          h := (m - 1);
+      end;
+      if (c = -1) then
+        Exit([]);
+      for i := 0 to Result.Alloc(c - s.start + 1) do
+        Result[i] := Self[s.start + i];
+    end;
+    False:
+    begin
+      while (l <= h) do
+      begin
+        m := (l + (h - l) div 2);
+        if (Self[m] < target) then
+        begin
+          c := m;
+          h := m - 1;
+        end else
+          l := m + 1;
+      end;
+      if (c = -1) then
+        Exit([]);
+      for i := 0 to Result.Alloc(s.stop - c + 1) do
+        Result[i] := Self[c + i];
+    end;
+  end;
+end;
+
+{==============================================================================]
+  <BinaryLowers>
+  @action: Uses binary search to extract all elements less than or equal to `target` from a sorted array into a new `MArray`.
+  @note: Locates the boundary index in O(log N) time and copies the matching slice in O(K) time (where K is the number of matched elements).
+         Supports ascending and descending order via `oAscending`, returning an empty array (`[]`) if the array is empty or no element is less than or equal to `target`.
+[==============================================================================}
+function MArrayHelper.BinaryLowers(const target: MType; const oAscending: Boolean = True): MArray; overload;
+var
+  l, h, m, c, i: Integer;
+  s: TRange;
+begin
+  if (Self.Length = 0) then
+    Exit([]);
+  s := TRange.Construct(Low(Self), High(Self));
+  l := s.start;
+  h := s.stop;
+  c := -1;
+  case oAscending of
+    True:
+    begin
+      while (l <= h) do
+      begin
+        m := (l + (h - l) div 2);
+        if (Self[m] <= target) then
+        begin
+          c := m;
+          l := (m + 1);
+        end else
+          h := (m - 1);
+      end;
+      if (c = -1) then
+        Exit([]);
+      for i := 0 to Result.Alloc(c - s.start + 1) do
+        Result[i] := Self[s.start + i];
+    end;
+    False:
+    begin
+      while (l <= h) do
+      begin
+        m := (l + (h - l) div 2);
+        if (Self[m] <= target) then
+        begin
+          c := m;
+          h := m - 1;
+        end else
+          l := m + 1;
+      end;
+      if (c = -1) then
+        Exit([]);
+      for i := 0 to Result.Alloc(s.stop - c + 1) do
+        Result[i] := Self[c + i];
+    end;
+  end;
+end;
+
+{==============================================================================]
+  <BinaryUppers>
+  @action: Uses binary search to extract all elements greater than or equal to `target` from a sorted array into a new `MArray`.
+  @note: Locates the boundary index in O(log N) time and copies the matching slice in O(K) time (where K is the number of matched elements).
+         Supports ascending and descending order via `oAscending`, returning an empty array (`[]`) if the array is empty or no element is greater than or equal to `target`.
+[==============================================================================}
+function MArrayHelper.BinaryUppers(const target: MType; const oAscending: Boolean = True): MArray; overload;
+var
+  l, h, m, c, i: Integer;
+  s: TRange;
+begin
+  if (Self.Length = 0) then
+    Exit([]);
+  s := TRange.Construct(Low(Self), High(Self));
+  l := s.start;
+  h := s.stop;
+  c := -1;
+  case oAscending of
+    True:
+    begin
+      while (l <= h) do
+      begin
+        m := (l + (h - l) div 2);
+        if (Self[m] >= target) then
+        begin
+          c := m;
+          h := (m - 1);
+        end else
+          l := (m + 1);
+      end;
+      if (c = -1) then
+        Exit([]);
+      for i := 0 to Result.Alloc(s.stop - c + 1) do
+        Result[i] := Self[c + i];
+    end;
+    False:
+    begin
+      while (l <= h) do
+      begin
+        m := (l + (h - l) div 2);
+        if (Self[m] >= target) then
+        begin
+          c := m;
+          l := (m + 1);
+        end else
+          h := (m - 1);
+      end;
+      if (c = -1) then
+        Exit([]);
+      for i := 0 to Result.Alloc(c - s.start + 1) do
+        Result[i] := Self[s.start + i];
+    end;
+  end;
 end;
 {$ENDIF}
