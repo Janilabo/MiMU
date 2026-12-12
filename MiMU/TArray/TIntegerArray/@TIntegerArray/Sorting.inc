@@ -1,8 +1,12 @@
 {$IFDEF HELPERS}
 function BeadSort(const oAscending: Boolean = True): Integer; overload;
-function CountingSort(const aAscending: Boolean = True): Integer;
-function RadixSort(const aAscending: Boolean = True): Integer;
-function SegmentedCountingSort(const aAscending: Boolean = True; const bucketSize: Integer = 1024): Integer;
+function CountingSort(const aAscending: Boolean = True): Integer; overload;
+function CountingSorted(const oAscending: Boolean = True): TIntegerArray; overload;
+function CSort(const sMin, sMax: Integer; const oAscending: Boolean = True): Integer; overload;
+function CSort(const sBounds: TRange; const oAscending: Boolean = True): Integer; overload;
+function CSort(const oAscending: Boolean = True): TRange; overload;
+function RadixSort(const aAscending: Boolean = True): Integer; overload;
+function SegmentedCountingSort(const aAscending: Boolean = True; const bucketSize: Integer = 1024): Integer; overload;
 {$ENDIF}
 
 {$IFDEF IMPLEMENTATION}
@@ -77,7 +81,7 @@ end;
     - Counting array size is based on the range of values in the array, so large
       ranges may use significant memory.
 [==============================================================================}
-function TIntegerArrayHelper.CountingSort(const aAscending: Boolean = True): Integer;
+function TIntegerArrayHelper.CountingSort(const aAscending: Boolean = True): Integer; overload;
 var
   c: TIntegerArray;
   i, j, s, o: Integer;
@@ -100,11 +104,136 @@ begin
 end;
 
 {==============================================================================]
+  <CountingSorted>
+  @action: Returns a new array containing the elements of the integer array sorted via counting sort over its computed bounds.
+  @note: Non-mutating; returns an empty array or single-element copy for lengths 0 or 1.
+         Infers bounds via Self.Bounds, fills directly if all elements are equal (b.Size = 1),
+		 and supports ascending or descending order via oAscending.
+[==============================================================================}
+function TIntegerArrayHelper.CountingSorted(const oAscending: Boolean = True): TIntegerArray; overload;
+var
+  i, k, l, h, r: Integer;
+  c: TIntegerArray;
+  b: TRange;
+begin
+  l := Self.Length;
+  case l of
+    0: Exit([]);
+    1: Exit([Self[0]]);
+  else
+    SetLength(Result, l);
+  end;
+  h := (l - 1);
+  b := Self.Bounds;
+  if (b.Size = 1) then
+  begin
+    for i := 0 to h do
+      Result[i] := b.start;
+    Exit;
+  end;
+  r := (b.stop - b.start);
+  SetLength(c, (r + 1));
+  for i := 0 to h do
+    Inc(c[Self[i] - b.start]);
+  k := 0;
+  case oAscending of
+    True:
+    for i := 0 to r do
+      while (c[i].Decrease > 0) do
+        Result[k.Increase] := (i + b.start);
+    False:
+    for i := r downto 0 do
+      while (c[i].Decrease > 0) do
+        Result[k.Increase] := (i + b.start);
+  end;
+end;
+
+{==============================================================================]
+  <CSort>
+  @action: Sorts the integer array in place using counting sort over a specified inclusive value range.
+  @note: Returns the array length. Exits early without modifying the array if its length is less than 2,
+         or if any element falls outside [min(sMin, sMax), max(sMin, sMax)]. Supports ascending and descending order via oAscending.
+[==============================================================================}
+function TIntegerArrayHelper.CSort(const sMin, sMax: Integer; const oAscending: Boolean = True): Integer; overload;
+var
+  i, l, h, r: Integer;
+  c: TIntegerArray;
+  b: TRange;
+begin
+  Result := Self.Length;
+  if (Result < 2) then
+    Exit;
+  if (sMin > sMax) then
+    b := TRange.Construct(sMax, sMin)
+  else
+    b := TRange.Construct(sMin, sMax);
+  h := (Result - 1);
+  r := (b.stop - b.start);
+  SetLength(c, (r + 1));
+  for i := 0 to h do
+    if ((Self[i] < b.start) or (Self[i] > b.stop)) then
+      Exit
+    else
+      Inc(c[Self[i] - b.start]);
+  l := 0;
+  case oAscending of
+    True:
+    for i := 0 to r do
+      while (c[i].Decrease > 0) do
+        Self[l.Increase] := (i + b.start);
+    False:
+    for i := r downto 0 do
+      while (c[i].Decrease > 0) do
+        Self[l.Increase] := (i + b.start);
+  end;
+end;
+
+function TIntegerArrayHelper.CSort(const sBounds: TRange; const oAscending: Boolean = True): Integer; overload;
+begin
+  Result := Self.CSort(sBounds.start, sBounds.stop, oAscending);
+end;
+
+{==============================================================================]
+  <CSort>
+  @action: Sorts the integer array in place using counting sort over its computed bounds and returns those bounds.
+  @note: Returns TRange.Null without modifying the array when its length is less than 2. Computes bounds via Self.Bounds,
+         iterates up to High(Self), and sorts in ascending or descending order according to oAscending.
+[==============================================================================}
+function TIntegerArrayHelper.CSort(const oAscending: Boolean = True): TRange; overload;
+var
+  i, l, h, r: Integer;
+  c: TIntegerArray;
+begin
+  if (Self.Length < 2) then
+    Exit(TRange.Null);
+  Result := Self.Bounds;
+  h := High(Self);
+  r := (Result.stop - Result.start);
+  SetLength(c, (r + 1));
+  for i := 0 to h do
+    if ((Self[i] < Result.start) or (Self[i] > Result.stop)) then
+      Exit
+    else
+      Inc(c[Self[i] - Result.start]);
+  l := 0;
+  case oAscending of
+    True:
+    for i := 0 to r do
+      while (c[i].Decrease > 0) do
+        Self[l.Increase] := (i + Result.start);
+    False:
+    for i := r downto 0 do
+      while (c[i].Decrease > 0) do
+        Self[l.Increase] := (i + Result.start);
+  end;
+end;
+
+{==============================================================================]
   <RadixSort>
   @action: RadixSort for TIntegerArrays.
   @note: Returns High(arr).
 [==============================================================================}
-function TIntegerArrayHelper.RadixSort(const aAscending: Boolean = True): Integer;
+function TIntegerArrayHelper.RadixSort(const aAscending: Boolean = True): Integer; overload;
 var
   a, n: TIntegerArray;
   c: array[0..9] of Integer;
@@ -180,7 +309,7 @@ end;
           Sorting is done in-place using an auxiliary array.
           Efficient for moderate-sized integer ranges with many repeated values.
 [==============================================================================}
-function TIntegerArrayHelper.SegmentedCountingSort(const aAscending: Boolean = True; const bucketSize: Integer = 1024): Integer;
+function TIntegerArrayHelper.SegmentedCountingSort(const aAscending: Boolean = True; const bucketSize: Integer = 1024): Integer; overload;
 var
   i, l: Integer;
   c, s: TIntegerArray;

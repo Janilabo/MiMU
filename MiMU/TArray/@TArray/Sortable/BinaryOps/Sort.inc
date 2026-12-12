@@ -13,6 +13,9 @@ function BisectionSorted(const oAscending: Boolean = True): MArray; overload;
 function BisectSorted(const oAscending: Boolean = True): MArray; overload;
 function BSort(const aAscending: Boolean = True): Integer; overload;
 function BSorted(const aAscending: Boolean = True): MArray; Overload;
+
+function BinarySubsort(const sStart, sStop: Integer; const oAscending: Boolean = True): Integer; overload;
+function BinarySubsort(const sIndexes: TRange; const oAscending: Boolean = True): Integer; overload;
 {$ENDIF}
 
 {$IFDEF IMPLEMENTATION}
@@ -610,5 +613,49 @@ begin
     end;
     Insert(Self[i], Result, R.start);
   end;
+end;
+
+{==============================================================================]
+  <BinarySubsort>
+  @action: Sorts a specified inclusive index slice of the array in place using binary insertion sort.
+  @note: Normalizes sStart and sStop into a range and returns 0 without sorting if out of array bounds.
+         Returns the slice size (r.Size), exits early when fewer than 2 elements are in range.
+		 Supports both ascending and descending order via oAscending.
+[==============================================================================}
+function MArrayHelper.BinarySubsort(const sStart, sStop: Integer; const oAscending: Boolean = True): Integer; overload;
+var
+  i, j, a, b, m: Integer;
+  r: TRange;
+  s: MType;
+begin
+  Result := 0;
+  r := TRange.Construct(Min(sStart, sStop),  Max(sStart, sStop));
+  if (r.start < 0) or (r.stop > High(Self)) then
+    Exit;
+  Result := r.Size;
+  if (Result < 2) then
+    Exit;
+  for i := (r.start + 1) to r.stop do
+  begin
+    s := Self[i];
+    a := r.start;
+    b := i;
+    while (a < b) do
+    begin
+      m := (a + (b - a) shr 1);
+      if ((s < Self[m]) = oAscending) then
+        b := m
+      else
+        a := (m + 1);
+    end;
+    for j := i downto (a + 1) do
+      Self[j] := Self[j - 1];
+    Self[a] := s;
+  end;
+end;
+
+function MArrayHelper.BinarySubsort(const sIndexes: TRange; const oAscending: Boolean = True): Integer; overload;
+begin
+  Result := Self.BinarySubsort(sIndexes.start, sIndexes.stop, oAscending);
 end;
 {$ENDIF}

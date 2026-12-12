@@ -7,6 +7,9 @@ function ToOrder(const oAscending: Boolean = True): MArray; overload;
 function Triage(const oAscending: Boolean = True): Integer; overload;
 function Triorder(const oAscending: Boolean = True): Integer; overload;
 function Triordered(const oAscending: Boolean = True): MArray; overload;
+
+function Subsort(const sStart, sStop: Integer; const oAscending: Boolean = True): Integer; overload;
+function Subsort(const sIndexes: TRange; const oAscending: Boolean = True): Integer; overload;
 {$ENDIF}
 
 {$IFDEF IMPLEMENTATION}
@@ -325,5 +328,87 @@ begin
   else
     Result := Self.QuickSorted(oAscending);
   end;
+end;
+
+{==============================================================================]
+  <Subsort>
+  @action: Sorts a specified inclusive index slice of the array in place using iterative quicksort.
+  @note: Normalizes sStart and sStop into a range and returns 0 if out of array bounds.
+         Returns the slice size (r.Size), exits early without sorting when fewer than 2 elements are in range,
+		 and supports ascending or descending order via oAscending.
+[==============================================================================}
+function MArrayHelper.Subsort(const sStart, sStop: Integer; const oAscending: Boolean = True): Integer; overload;
+var
+  l, h, a, b, q: Integer;
+  s: TIntegerArray;
+  r: TRange;
+  p: MType;
+begin
+  r := TRange.Construct(Min(sStart, sStop), Max(sStart, sStop));
+  if ((r.start < 0) or (r.stop > High(Self))) then
+    Exit(0);
+  Result := r.Size;
+  if (Result < 2) then
+    Exit;
+  SetLength(s, 128);
+  s[0] := r.start;
+  s[1] := r.stop;
+  q := 2;
+  while (q > 0) do
+  begin
+    q := (q - 2);
+    l := s[q];
+    h := s[q + 1];
+    while (l < h) do
+    begin
+      a := l;
+      b := h;
+      p := Self[l + (h - l) shr 1];
+      repeat
+        case oAscending of
+          True:
+          begin
+            while (Self[a] < p) do
+              Inc(a);
+            while (Self[b] > p) do
+              Dec(b);
+          end;
+          False:
+          begin
+            while (Self[a] > p) do
+              Inc(a);
+            while (Self[b] < p) do
+              Dec(b);
+          end;
+        end;
+        if (a <= b) then
+          Self.Switch(a.Increase, b.Decrease);
+      until (a > b);
+      if ((b - l) < (h - a)) then
+      begin
+        if (a < h) then
+        begin
+          s[q] := a;
+          s[q + 1] := h;
+          q := (q + 2);
+        end;
+        h := b;
+      end else
+      begin
+        if (l < b) then
+        begin
+          s[q] := l;
+          s[q + 1] := b;
+          q := (q + 2);
+        end;
+        l := a;
+      end;
+    end;
+  end;
+end;
+
+function MArrayHelper.Subsort(const sIndexes: TRange; const oAscending: Boolean = True): Integer; overload;
+begin
+  Result := Self.Subsort(sIndexes.start, sIndexes.stop, oAscending);
 end;
 {$ENDIF}
