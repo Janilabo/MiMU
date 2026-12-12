@@ -1,4 +1,8 @@
 {$IFDEF HELPERS}
+function XCountingSort(const oAscending: Boolean = True): TRange; overload;
+function YCountingSort(const oAscending: Boolean = True): TRange; overload;
+function CountingSort(const oAscending: Boolean = True): TBox; overload;
+
 function QuickSortByX(const aAscending: Boolean = True): Integer; overload;
 function QuickSortByXY(const aAscending: Boolean = True): Integer; overload;
 function QuickSortByY(const aAscending: Boolean = True): Integer; overload;
@@ -37,6 +41,104 @@ function Rasterized: TPointArray; overload;
 {$ENDIF}
 
 {$IFDEF IMPLEMENTATION}
+{==============================================================================]
+  <XCountingSort>
+  @action: Sorts the point array in place by each point's X coordinate using counting sort.
+  @note: Handles empty or single-element arrays early; uses Self.XRange span,
+         ascending or descending order via oAscending, and a temporary output array.
+		 Returns TRange.Null when empty, a single-point range for length 1, otherwise Self.XRange.
+[==============================================================================}
+function TPointArrayHelper.XCountingSort(const oAscending: Boolean = True): TRange; overload;
+var
+  i, l, h, r, p, t: Integer;
+  c: TIntegerArray;
+  b: TPointArray;
+begin
+  l := Self.Length;
+  case l of
+    0: Exit(TRange.Null);
+    1: Exit(TRange.Construct(Self[0].X, Self[0].X));
+  end;
+  h := (l - 1);
+  Result := Self.XRange;
+  if (Result.start = Result.stop) then
+    Exit;
+  r := (Result.stop - Result.start);
+  SetLength(c, (r + 1));
+  for i := 0 to h do
+    Inc(c[Self[i].X - Result.start]);
+  p := 0;
+  case oAscending of
+    True:
+    for i := 0 to r do
+      c[i] := p.Increase(c[i]);
+    False:
+    for i := r downto 0 do
+      c[i] := p.Increase(c[i]);
+  end;
+  SetLength(b, l);
+  for i := 0 to h do
+    b[c[Self[i].X - Result.start].Increase] := Self[i];
+  for i := 0 to h do
+    Self[i] := b[i];
+end;
+
+{==============================================================================]
+  <YCountingSort>
+  @action: Sorts the point array in place by each point's Y coordinate using counting sort.
+  @note: Handles empty or single-element arrays early; uses Self.YRange span,
+         ascending or descending order via oAscending, and a temporary output array.
+		 Returns TRange.Null when empty, a single-point range for length 1, otherwise Self.YRange.
+[==============================================================================}
+function TPointArrayHelper.YCountingSort(const oAscending: Boolean = True): TRange; overload;
+var
+  i, l, h, r, p, t: Integer;
+  c: TIntegerArray;
+  b: TPointArray;
+begin
+  l := Self.Length;
+  case l of
+    0: Exit(TRange.Null);
+    1: Exit(TRange.Construct(Self[0].Y, Self[0].Y));
+  end;
+  Result := Self.YRange;
+  if (Result.start = Result.stop) then
+    Exit;
+  h := (l - 1);
+  r := (Result.stop - Result.start);
+  SetLength(c, (r + 1));
+  for i := 0 to h do
+    Inc(c[Self[i].Y - Result.start]);
+  p := 0;
+  case oAscending of
+    True:
+    for i := 0 to r do
+      c[i] := p.Increase(c[i]);
+    False:
+    for i := r downto 0 do
+      c[i] := p.Increase(c[i]);
+  end;
+  SetLength(b, l);
+  for i := 0 to h do
+    b[c[Self[i].Y - Result.start].Increase] := Self[i];
+  for i := 0 to h do
+    Self[i] := b[i];
+end;
+
+{==============================================================================]
+  <CountingSort>
+  @action: Sorts the point array in place into scanline order (by Y, then X) using counting sort and returns the resulting TBox bounds.
+  @note: Calls XCountingSort and YCountingSort with oAscending, then initializes Result via TBox.Create(x, y).
+[==============================================================================}
+function TPointArrayHelper.CountingSort(const oAscending: Boolean = True): TBox; overload;
+var
+  x, y: TRange;
+begin
+  x := Self.XCountingSort(oAscending);
+  y := Self.YCountingSort(oAscending);
+  Result.Create(x, y);
+end;
+
 {==============================================================================]
   <QuickSortByX>
   @action: Sorts all points in ascending order based on their X coordinate.

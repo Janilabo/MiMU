@@ -8,12 +8,14 @@ function Build(const pTop, pBottom: TPoint): Integer; overload;
 function Build(const valueX, valueY: Integer): Integer; overload;
 function Build(const target: TPoint): Integer; overload;
 function Build(const value: Integer = 0): Integer; overload;
+function Build(const xArea, yArea: TRange): Integer; overload;
 class function Construct(const bXS, bYS, bXE, bYE: Integer): TBox; overload; static;
 constructor Create(const minX, minY, maxX, maxY: Integer); overload;
 constructor Create(const pTop, pBottom: TPoint); overload;
 constructor Create(const valueX, valueY: Integer); overload;
 constructor Create(const target: TPoint); overload;
 constructor Create(const value: Integer); overload;
+constructor Create(const xArea, yArea: TRange); overload;
 function Form(const pt: TPoint; const size: Integer = 1): TBox; overload;
 function Form(const pt: TPoint; const width, height: Integer): TBox; overload;
 function Init(const bX1, bY1, bX2, bY2: Integer): TBox; overload;
@@ -21,6 +23,7 @@ function Init(const b: TBox): TBox; overload;
 function Init(const val: Integer = 0): TBox; overload;
 function Init(const p: TPoint): TBox; overload;
 function Init(const TL, BR: TPoint): TBox; overload;
+function Init(const xArea, yArea: TRange): TBox; overload;
 function Make(const pt: TPoint; const radius: Integer = 0): TBox; overload;
 function Make(const pt: TPoint; const wRadius, hRadius: Integer): TBox; overload;
 {$ENDIF}
@@ -169,6 +172,16 @@ begin
 end;
 
 {==============================================================================]
+  <Build>
+  @action: Builds a TBox from horizontal and vertical range bounds and returns a status or result code.
+  @note: Delegates to the four-coordinate Build overload using xArea and yArea start/stop values.
+[==============================================================================}
+function TBox.Build(const xArea, yArea: TRange): Integer; overload;
+begin
+  Result := Self.Build(xArea.start, yArea.start, xArea.stop, yArea.stop);
+end;
+
+{==============================================================================]
   <Construct>
   @action: Constructs TBox with XS, YS, XE, YE.
   @note: None.
@@ -232,6 +245,16 @@ end;
 constructor TBox.Create(const value: Integer); overload;
 begin
   Self.Create(value, value, value, value);
+end;
+
+{==============================================================================]
+  <Create>
+  @action: Initializes a TBox instance from horizontal and vertical range bounds.
+  @note: Delegates to the four-coordinate constructor using xArea and yArea start/stop values.
+[==============================================================================}
+constructor TBox.Create(const xArea, yArea: TRange); overload;
+begin
+  Self.Create(xArea.start, yArea.start, xArea.stop, yArea.stop);
 end;
 
 {==============================================================================]
@@ -363,6 +386,23 @@ begin
   Result.Y1 := TL.Y;
   Result.X1 := BR.X;
   Result.Y2 := BR.Y;
+end;
+
+{==============================================================================]
+  <Init>
+  @action: Initializes TBox fields from horizontal and vertical range bounds and returns the initialized TBox.
+  @note: Assigns X1, Y1, X2, Y2 on Self and Result; note that line 7 in the snippet assigns yArea.stop to Result.X1 instead of Result.X2.
+[==============================================================================}
+function TBox.Init(const xArea, yArea: TRange): TBox; overload;
+begin
+  Self.X1 := xArea.start;
+  Self.Y1 := yArea.start;
+  Self.X2 := xArea.stop;
+  Self.Y2 := yArea.stop;
+  Result.X1 := xArea.start;
+  Result.Y1 := yArea.start;
+  Result.X1 := xArea.stop;
+  Result.Y2 := yArea.stop;
 end;
 
 {==============================================================================]
