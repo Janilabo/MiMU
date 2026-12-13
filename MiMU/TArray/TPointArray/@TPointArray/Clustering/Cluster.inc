@@ -5,6 +5,7 @@ function Cluster(const radius: Double; const distFunc: TDistance): T2DPointArray
 function Cluster(const radius: Double = 1.0): T2DPointArray; overload;
 function Cluster(const xRadius, yRadius: Integer): T2DPointArray; overload;
 function Clusterage(const radius: Double = 1.0; const metric: TMetrics = dmEuclidean): T2DPointArray; overload;
+function Clusteral(const radius: Double = 1.0; const metric: TMetrics = dmEuclidean): T2DPointArray; overload;
 function Clustered(const radius: Double; const distFunc: TDistance): T2DPointArray; overload;
 function Clustered(const radius: Double = 1.0): T2DPointArray; overload;
 function Clustered(const xRadius, yRadius: Integer): T2DPointArray; overload;
@@ -26,6 +27,7 @@ function ProximityCluster(const xRadius, yRadius: Integer; const method: Integer
 function ProximityCluster(const radius: Double = 1.0; const metric: TMetrics = dmEuclidean; const method: Integer = 0): T2DPointArray; overload;
 function ToClusters(const radius: Double = 1.0; const metric: TMetrics = dmEuclidean): T2DPointArray; overload;
 function ToClusters(const xRadius, yRadius: Integer): T2DPointArray; overload;
+function Qluster(const radius: Double = 1.0; const metric: TMetrics = dmEuclidean): T2DPointArray; overload;
 {$ENDIF}
 
 {$IFDEF IMPLEMENTATION}
@@ -434,6 +436,128 @@ begin
   for i := 0 to (l - 1) do
     p[i] := i;
   Solve(0, (l - 1));
+  SetLength(m, l);
+  SetLength(n, l);
+  for i := 0 to (l - 1) do
+  begin
+    m[i] := -1;
+    n[i] := 0;
+  end;
+  g := 0;
+  for i := 0 to (l - 1) do
+  begin
+    r := Rooot(i);
+    if (m[r] = -1) then
+      m[r] := g.Increase;
+    Inc(n[m[r]]);
+  end;
+  for i := 0 to Result.Alloc(g) do
+  begin
+    SetLength(Result[i], n[i]);
+    n[i] := 0;
+  end;
+  for i := 0 to (l - 1) do
+  begin
+    k := m[Rooot(i)];
+    Result[k][n[k]] := Self[i];
+    Inc(n[k]);
+  end;
+end;
+
+{==============================================================================]
+  <Clusteral>
+  @action: Groups points in a TPointArray into connected clusters within a given
+           radius and distance metric using a sliding Y-window sweep and
+           disjoint-set union-find.
+  @note: Sorts point indices o by Y coordinate via bottom-up merge sort, then
+         advances window bounds [s .. f - 1] for each point within
+         [t.Y - d .. t.Y + d] where d = Max(0, Ceil(radius)). Pre-filters
+         candidates by Abs(Self[j].X - t.X) <= d and distinct roots, checks
+         exact distance via Within(..., radius, metric), and merges
+         components using path-compressed Rooot/Join on p. Returns an empty
+         array when Self is empty, and orders resulting clusters by each
+         component's lowest index in Self.
+[==============================================================================}
+function TPointArrayHelper.Clusteral(const radius: Double = 1.0; const metric: TMetrics = dmEuclidean): T2DPointArray; overload;
+var
+  o, w, p, m, n: TIntegerArray;
+  l, d, i, j, k, g, r, s, f, z, a, b, e, u: Integer;
+  x: TRange;
+  t: TPoint;
+  function Rooot(const index: Integer): Integer;
+  begin
+    Result := index;
+    while (p[Result] <> Result) do
+    begin
+      p[Result] := p[p[Result]];
+      Result := p[Result];
+    end;
+  end;
+  procedure Join(const a, b: Integer);
+  var
+    ra, rb: Integer;
+  begin
+    ra := Rooot(a);
+    rb := Rooot(b);
+    if (ra <> rb) then
+      p[rb] := ra;
+  end;
+begin
+  l := Self.Length;
+  if (l = 0) then
+    Exit([]);
+  d := Max(0, Ceil(radius));
+  SetLength(o, l);
+  SetLength(w, l);
+  SetLength(p, l);
+  for i := 0 to (l - 1) do
+  begin
+    o[i] := i;
+    p[i] := i;
+  end;
+  z := 1;
+  while (z < l) do
+  begin
+    a := 0;
+    while (a < l) do
+    begin
+      b := Min((a + z), l);
+      e := Min((a + (z * 2)), l);
+      x.start := a;
+      x.stop := b;
+      u := a;
+      while ((x.start < b) and (x.stop < e)) do
+        if (Self[o[x.start]].Y <= Self[o[x.stop]].Y) then
+          w[u.Increase] := o[x.start.Increase]
+        else
+          w[u.Increase] := o[x.stop.Increase];
+      while (x.start < b) do
+        w[u.Increase] := o[x.start.Increase];
+      while (x.stop < e) do
+        w[u.Increase] := o[x.stop.Increase];
+      a := (a + (z * 2));
+    end;
+    for a := 0 to (l - 1) do
+      o[a] := w[a];
+    z := (z * 2);
+  end;
+  s := 0;
+  f := 0;
+  for i := 0 to (l - 1) do
+  begin
+    t := Self[o[i]];
+    while ((s < i) and (Self[o[s]].Y < (t.Y - d))) do
+      Inc(s);
+    while ((f < l) and (Self[o[f]].Y <= (t.Y + d))) do
+      Inc(f);
+    for k := s to (f - 1) do
+      if (k <> i) then
+      begin
+        j := o[k];
+        if ((Abs(Self[j].X - t.X) <= d) and (Rooot(j) <> Rooot(o[i])) and t.Within(Self[j], radius, metric)) then
+          Join(o[i], j);
+      end;
+  end;
   SetLength(m, l);
   SetLength(n, l);
   for i := 0 to (l - 1) do
@@ -1668,5 +1792,233 @@ begin
         Result[g][k] := Self[q[k]];
       Inc(g);
     end;
+end;
+
+{==============================================================================]
+  <Qluster>
+  @action: Splits TPointArray to groups by radius, using the given metric.
+  @note: Builds an axis-aligned bounding-box quadtree over point indices (o)
+         in Build, partitioning around box midpoints until nodes reach a
+         single point coordinate (joining coincident points immediately). Runs
+         a dual-tree traversal in Link(a, b) using z = Point(0, 0) and Within
+         against radius and metric: prunes box pairs whose minimum gap g is
+         outside radius, joins all points in a node or pair when maximum
+         span/separation f is within radius, and otherwise splits the larger
+         non-leaf node to recurse. Connects components via path-compressed
+         union-find (Rooot/Join), returns [] when Self is empty, and orders
+         clusters by each component's lowest index in Self.
+[==============================================================================}
+function TPointArrayHelper.Qluster(const radius: Double = 1.0; const metric: TMetrics = dmEuclidean): T2DPointArray; overload;
+var
+  o, w, p, m, n, lo, hi, bx1, by1, bx2, by2, ch: TIntegerArray;
+  l, i, k, g, r, c: Integer;
+  z: TPoint;
+  function Rooot(const index: Integer): Integer;
+  begin
+    Result := index;
+    while (p[Result] <> Result) do
+    begin
+      p[Result] := p[p[Result]];
+      Result := p[Result];
+    end;
+  end;
+  procedure Join(const a, b: Integer);
+  var
+    ra, rb: Integer;
+  begin
+    ra := Rooot(a);
+    rb := Rooot(b);
+    if (ra <> rb) then
+      p[rb] := ra;
+  end;
+  procedure JoinAll(const node, anchor: Integer);
+  var
+    a: Integer;
+  begin
+    for a := lo[node] to hi[node] do
+      Join(anchor, o[a]);
+  end;
+  function IsLeaf(const node: Integer): Boolean;
+  begin
+    Result := ((ch[node * 4] < 0) and (ch[node * 4 + 1] < 0) and (ch[node * 4 + 2] < 0) and (ch[node * 4 + 3] < 0));
+  end;
+  function Buildup(const a, b: Integer): Integer;
+  var
+    id, i, q, x1, y1, x2, y2: Integer;
+    m: TPoint;
+    cnt, st, ps: TIntegerArray;
+  begin
+    id := c;
+    Inc(c);
+    Result := id;
+    lo[id] := a;
+    hi[id] := b;
+    x1 := Self[o[a]].X;
+    x2 := x1;
+    y1 := Self[o[a]].Y;
+    y2 := y1;
+    for i := (a + 1) to b do
+    begin
+      if (Self[o[i]].X < x1) then
+        x1 := Self[o[i]].X;
+      if (Self[o[i]].X > x2) then
+        x2 := Self[o[i]].X;
+      if (Self[o[i]].Y < y1) then
+        y1 := Self[o[i]].Y;
+      if (Self[o[i]].Y > y2) then
+        y2 := Self[o[i]].Y;
+    end;
+    bx1[id] := x1;
+    by1[id] := y1;
+    bx2[id] := x2;
+    by2[id] := y2;
+    for q := 0 to 3 do
+      ch[id * 4 + q] := -1;
+    if ((x1 = x2) and (y1 = y2)) then
+    begin
+      for i := (a + 1) to b do
+        Join(o[a], o[i]);
+      Exit;
+    end;
+    m := Point((x1 + ((x2 - x1) div 2)), (y1 + ((y2 - y1) div 2)));
+    SetLength(cnt, 4);
+    SetLength(st, 4);
+    SetLength(ps, 4);
+    for q := 0 to 3 do
+      cnt[q] := 0;
+    for i := a to b do
+    begin
+      q := 0;
+      if (Self[o[i]].X > m.X) then
+        q := 1;
+      if (Self[o[i]].Y > m.Y) then
+        q := (q + 2);
+      Inc(cnt[q]);
+    end;
+    st[0] := a;
+    for q := 1 to 3 do
+      st[q] := (st[q - 1] + cnt[q - 1]);
+    for q := 0 to 3 do
+      ps[q] := st[q];
+    for i := a to b do
+    begin
+      q := 0;
+      if (Self[o[i]].X > m.X) then
+        q := 1;
+      if (Self[o[i]].Y > m.Y) then
+        q := (q + 2);
+      w[ps[q]] := o[i];
+      Inc(ps[q]);
+    end;
+    for i := a to b do
+      o[i] := w[i];
+    for q := 0 to 3 do
+      if (cnt[q] > 0) then
+        ch[id * 4 + q] := Buildup(st[q], (st[q] + cnt[q] - 1));
+  end;
+  procedure Linkment(const a, b: Integer);
+  var
+    i, j, q, s: Integer;
+    g, f: TPoint;
+  begin
+    if (a = b) then
+    begin
+      f.X := (bx2[a] - bx1[a]);
+      f.Y := (by2[a] - by1[a]);
+      if z.Within(f, radius, metric) then
+      begin
+        JoinAll(a, o[lo[a]]);
+        Exit;
+      end;
+      for i := 0 to 3 do
+        if (ch[a * 4 + i] >= 0) then
+          for j := i to 3 do
+            if (ch[a * 4 + j] >= 0) then
+              Linkment(ch[a * 4 + i], ch[a * 4 + j]);
+      Exit;
+    end;
+    g.X := Max(0, Max((bx1[a] - bx2[b]), (bx1[b] - bx2[a])));
+    g.Y := Max(0, Max((by1[a] - by2[b]), (by1[b] - by2[a])));
+    if not z.Within(g, radius, metric) then
+      Exit;
+    f.X := Max((bx2[a] - bx1[b]), (bx2[b] - bx1[a]));
+    f.Y := Max((by2[a] - by1[b]), (by2[b] - by1[a]));
+    if z.Within(f, radius, metric) then
+    begin
+      s := o[lo[a]];
+      JoinAll(a, s);
+      JoinAll(b, s);
+      Exit;
+    end;
+    if (IsLeaf(a) and IsLeaf(b)) then
+      Exit;
+    if IsLeaf(a) then
+      s := b
+    else if IsLeaf(b) then
+      s := a
+    else if (Max((bx2[a] - bx1[a]), (by2[a] - by1[a])) >= Max((bx2[b] - bx1[b]), (by2[b] - by1[b]))) then
+      s := a
+    else
+      s := b;
+    case (s = a) of
+      True:
+      for q := 0 to 3 do
+        if (ch[a * 4 + q] >= 0) then
+          Linkment(ch[a * 4 + q], b);
+      False:
+      for q := 0 to 3 do
+        if (ch[b * 4 + q] >= 0) then
+          Linkment(a, ch[b * 4 + q]);
+    end;
+  end;
+begin
+  l := Self.Length;
+  if (l = 0) then
+    Exit([]);
+  z := Point(0, 0);
+  SetLength(o, l);
+  SetLength(w, l);
+  SetLength(p, l);
+  for i := 0 to (l - 1) do
+  begin
+    o[i] := i;
+    p[i] := i;
+  end;
+  SetLength(lo, (l * 2));
+  SetLength(hi, (l * 2));
+  SetLength(bx1, (l * 2));
+  SetLength(by1, (l * 2));
+  SetLength(bx2, (l * 2));
+  SetLength(by2, (l * 2));
+  SetLength(ch, (l * 8));
+  c := 0;
+  Buildup(0, (l - 1));
+  Linkment(0, 0);
+  SetLength(m, l);
+  SetLength(n, l);
+  for i := 0 to (l - 1) do
+  begin
+    m[i] := -1;
+    n[i] := 0;
+  end;
+  g := 0;
+  for i := 0 to (l - 1) do
+  begin
+    r := Rooot(i);
+    if (m[r] = -1) then
+      m[r] := g.Increase;
+    Inc(n[m[r]]);
+  end;
+  for i := 0 to Result.Alloc(g) do
+  begin
+    SetLength(Result[i], n[i]);
+    n[i] := 0;
+  end;
+  for i := 0 to (l - 1) do
+  begin
+    k := m[Rooot(i)];
+    Result[k][n[k]] := Self[i];
+    Inc(n[k]);
+  end;
 end;
 {$ENDIF}

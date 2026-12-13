@@ -12,7 +12,10 @@ function Axed(var X, Y: TIntegerArray): Integer; overload;
 function Axes(var X, Y: TIntegerArray): Integer; overload;
 function GetX: TIntegerArray; overload;
 function GetY: TIntegerArray; overload;
+function GetXs(const rAscending: Boolean = True): TIntegerArray; overload;
+function GetYs(const rAscending: Boolean = True): TIntegerArray; overload;
 function Project(var sX, sY: TIntegerArray): TBox; overload;
+function Axys(out xFields, yFields: TIntegerArray): Integer; overload;
 function ToXs: TIntegerArray; overload;
 function ToYs: TIntegerArray; overload;
 function Unzip(var xArr, yArr: TIntegerArray): Integer; overload;
@@ -430,6 +433,38 @@ begin
 end;
 
 {==============================================================================]
+  <GetXs>
+  @action: Extracts X-coordinates from the point array into a sorted integer array.
+  @note: Returns an empty array if the point array is empty.
+         Inserts each X value via BinaryInsert in ascending (default) or
+         descending order according to rAscending.
+[==============================================================================}
+function TPointArrayHelper.GetXs(const rAscending: Boolean = True): TIntegerArray; overload;
+var
+  i: Integer;
+begin
+  Result := [];
+  for i := 0 to High(Self) do
+    Result.BinaryInsert(Self[i].X, rAscending);
+end;
+
+{==============================================================================]
+  <GetYs>
+  @action: Extracts Y-coordinates from the point array into a sorted integer array.
+  @note: Returns an empty array if the point array is empty.
+         Inserts each Y value via BinaryInsert in ascending (default) or
+         descending order according to rAscending.
+[==============================================================================}
+function TPointArrayHelper.GetYs(const rAscending: Boolean = True): TIntegerArray; overload;
+var
+  i: Integer;
+begin
+  Result := [];
+  for i := 0 to High(Self) do
+    Result.BinaryInsert(Self[i].Y, rAscending);
+end;
+
+{==============================================================================]
   <Project>
   @action: Projects the point array into separate X and Y coordinate arrays
            while computing and returning the axis-aligned bounding box.
@@ -455,6 +490,39 @@ begin
       Result.Y1 := sY[i]
     else if (sY[i] > Result.Y2) then
       Result.Y2 := sY[i];
+  end;
+end;
+
+{==============================================================================]
+  <Axys>
+  @action: Extracts X and Y coordinates from the point array into separate
+           integer arrays in a single pass and returns the element count.
+  @note: Resizes xFields and yFields to match the point array length
+         (returning 0 and empty arrays if the source array is empty).
+         Uses pointer arithmetic for single-pass extraction without
+         repeated bounds checks.
+[==============================================================================}
+function TPointArrayHelper.Axys(out xFields, yFields: TIntegerArray): Integer; overload;
+var
+  n, i: Integer;
+  p: PPoint;
+  x, y: PInteger;
+begin
+  Result := Self.Length;
+  SetLength(xFields, Result);
+  SetLength(yFields, Result);
+  if (Result = 0) then
+    Exit;
+  p := @Self[0];
+  x := @xFields[0];
+  y := @yFields[0];
+  for i := 0 to (Result - 1) do
+  begin
+    x^ := p^.X;
+    y^ := p^.Y;
+    Inc(p);
+    Inc(x);
+    Inc(y);
   end;
 end;
 
