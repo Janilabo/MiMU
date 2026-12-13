@@ -4,6 +4,7 @@ function BCluster(const xRadius, yRadius: Integer): T2DPointArray; overload;
 function Cluster(const radius: Double; const distFunc: TDistance): T2DPointArray; overload;
 function Cluster(const radius: Double = 1.0): T2DPointArray; overload;
 function Cluster(const xRadius, yRadius: Integer): T2DPointArray; overload;
+function Clusterage(const radius: Double = 1.0; const metric: TMetrics = dmEuclidean): T2DPointArray; overload;
 function Clustered(const radius: Double; const distFunc: TDistance): T2DPointArray; overload;
 function Clustered(const radius: Double = 1.0): T2DPointArray; overload;
 function Clustered(const xRadius, yRadius: Integer): T2DPointArray; overload;
@@ -16,11 +17,13 @@ function Clusterize(const xRadius, yRadius: Integer): T2DPointArray; overload;
 function Clusters(const radius: Double; const distFunc: TDistance): T2DPointArray; overload;
 function Clusters(const radius: Double = 1.0): T2DPointArray; overload;
 function Clusters(const xRadius, yRadius: Integer): T2DPointArray; overload;
+function Clusterum(const radius: Double = 1.0; const metric: TMetrics = dmEuclidean): T2DPointArray; overload;
+function Clusteryx(const radius: Double = 1.0; const metric: TMetrics = dmEuclidean): T2DPointArray; overload;
+function Clustrix(const radius: Double; const metric: TMetrics = dmEuclidean): T2DPointArray; overload;
 function RCluster(const xRadius, yRadius: Integer): T2DPointArray; overload;
 function RCluster(const radius: Double = 1.0; const metric: TMetrics = dmEuclidean): T2DPointArray; overload;
 function ProximityCluster(const xRadius, yRadius: Integer; const method: Integer = 0): T2DPointArray; overload;
 function ProximityCluster(const radius: Double = 1.0; const metric: TMetrics = dmEuclidean; const method: Integer = 0): T2DPointArray; overload;
-function Clustrix(const radius: Double; const metric: TMetrics = dmEuclidean): T2DPointArray; overload;
 function ToClusters(const radius: Double = 1.0; const metric: TMetrics = dmEuclidean): T2DPointArray; overload;
 function ToClusters(const xRadius, yRadius: Integer): T2DPointArray; overload;
 {$ENDIF}
@@ -320,6 +323,143 @@ begin
       Inc(r);
   end;
   SetLength(Result, r);
+end;
+
+{==============================================================================]
+  <Clusterage>
+  @action: Groups points in a TPointArray into connected clusters within a given
+           radius and distance metric using divide-and-conquer spatial pairing
+           and disjoint-set union-find.
+  @note: Flattens Y-sorted point indices from XTo2D into o, then recursively
+         merges X-sorted slices in Solve while linking candidate points within
+         band [y - d .. y + d] and X range [t.X - d .. t.X + d] (where
+         d = Max(0, Ceil(radius))) that satisfy t.Within(..., radius, metric)
+         via path-compressed Root/Join on p. Collects connected components into
+         Result; returns an empty array when Self is empty.
+[==============================================================================}
+function TPointArrayHelper.Clusterage(const radius: Double = 1.0; const metric: TMetrics = dmEuclidean): T2DPointArray; overload;
+var
+  h, z: T2DIntegerArray;
+  v, o, s, w, bl, br, p, m, n: TIntegerArray;
+  l, d, i, j, k, r, g: Integer;
+  function Rooot(const index: Integer): Integer;
+  begin
+    Result := index;
+    while (p[Result] <> Result) do
+    begin
+      p[Result] := p[p[Result]];
+      Result := p[Result];
+    end;
+  end;
+  procedure Join(const a, b: Integer);
+  var
+    ra, rb: Integer;
+  begin
+    ra := Rooot(a);
+    rb := Rooot(b);
+    if (ra <> rb) then
+      p[rb] := ra;
+  end;
+  procedure Solve(const lo, hi: Integer);
+  var
+    md, y, nl, nr, a, b, u: Integer;
+    bx: TIntegerArray;
+    q: TRange;
+    t: TPoint;
+  begin
+    if (lo = hi) then
+    begin
+      s[lo] := o[lo];
+      Exit;
+    end;
+    md := ((lo + hi) div 2);
+    Solve(lo, md);
+    Solve((md + 1), hi);
+    y := Self[o[md]].Y;
+    nl := 0;
+    for a := lo to md do
+      if (Self[s[a]].Y >= (y - d)) then
+        bl[nl.Increase] := s[a];
+    nr := 0;
+    SetLength(bx, (hi - md));
+    for a := (md + 1) to hi do
+      if (Self[s[a]].Y <= (y + d)) then
+      begin
+        br[nr] := s[a];
+        bx[nr] := Self[s[a]].X;
+        Inc(nr);
+      end;
+    SetLength(bx, nr);
+    if ((nl > 0) and (nr > 0)) then
+    for a := 0 to (nl - 1) do
+    begin
+      t := Self[bl[a]];
+      q := bx.BinaryRange(TRange.Construct((t.X - d), (t.X + d)));
+      if not q.Employs(-1) then
+      for b := q.start to q.stop do
+        if t.Within(Self[br[b]], radius, metric) then
+          Join(bl[a], br[b]);
+    end;
+    a := lo;
+    b := (md + 1);
+    u := lo;
+    while ((a <= md) and (b <= hi)) do
+      if (Self[s[a]].X <= Self[s[b]].X) then
+        w[u.Increase] := s[a.Increase]
+      else
+        w[u.Increase] := s[b.Increase];
+    while (a <= md) do
+      w[u.Increase] := s[a.Increase];
+    while (b <= hi) do
+      w[u.Increase] := s[b.Increase];
+    for a := lo to hi do
+      s[a] := w[a];
+  end;
+begin
+  l := Self.Length;
+  if (l = 0) then
+    Exit([]);
+  d := Max(0, Ceil(radius));
+  h := Self.XTo2D(v, z);
+  SetLength(o, l);
+  k := 0;
+  for i := 0 to High(h) do
+    for j := 0 to High(h[i]) do
+      o[k.Increase] := z[i][j];
+  SetLength(s, l);
+  SetLength(w, l);
+  SetLength(bl, l);
+  SetLength(br, l);
+  SetLength(p, l);
+  for i := 0 to (l - 1) do
+    p[i] := i;
+  Solve(0, (l - 1));
+  SetLength(m, l);
+  SetLength(n, l);
+  for i := 0 to (l - 1) do
+  begin
+    m[i] := -1;
+    n[i] := 0;
+  end;
+  g := 0;
+  for i := 0 to (l - 1) do
+  begin
+    r := Rooot(i);
+    if (m[r] = -1) then
+      m[r] := g.Increase;
+    Inc(n[m[r]]);
+  end;
+  for i := 0 to Result.Alloc(g) do
+  begin
+    SetLength(Result[i], n[i]);
+    n[i] := 0;
+  end;
+  for i := 0 to (l - 1) do
+  begin
+    k := m[Rooot(i)];
+    Result[k][n[k]] := Self[i];
+    Inc(n[k]);
+  end;
 end;
 
 {==============================================================================]
@@ -832,6 +972,284 @@ begin
 end;
 
 {==============================================================================]
+  <Clusterum>
+  @action: Groups points in a TPointArray into connected clusters within a given
+           radius and distance metric using breadth-first search over a
+           Y-sorted 2D spatial grid.
+  @note: Uses XTo2D to index points by Y (v) and X (h[r]), with original
+         indices in z[r][k]. Bounds candidate neighbors to [t.Y - d .. t.Y + d]
+         and [t.X - d .. t.X + d] via BinaryRange where d = Max(0, Ceil(radius)),
+         tracks remaining unvisited items per row in n[r], and tests exact
+         distance via t.Within(..., radius, metric). Returns an empty array
+         when Self is empty.
+[==============================================================================}
+function TPointArrayHelper.Clusterum(const radius: Double = 1.0; const metric: TMetrics = dmEuclidean): T2DPointArray; overload;
+var
+  h, z: T2DIntegerArray;
+  m: T2DBooleanArray;
+  v, q, n: TIntegerArray;
+  l, d, i, j, k, r, g: Integer;
+  x, y, s: TRange;
+  t: TPoint;
+begin
+  l := Self.Length;
+  if (l = 0) then
+    Exit([]);
+  d := Max(0, Ceil(radius));
+  h := Self.XTo2D(v, z);
+  for i := 0 to m.Alloc(n.SetSize(h.Length)) do
+  begin
+    for j := 0 to m[i].Alloc(h[i].Length) do
+      m[i][j] := False;
+    n[i] := h[i].Length;
+  end;
+  SetLength(q, l);
+  SetLength(Result, 0);
+  g := 0;
+  for i := 0 to High(h) do
+    for j := 0 to High(h[i]) do
+      if not m[i][j] then
+      begin
+        m[i][j] := True;
+        Dec(n[i]);
+        q[0] := z[i][j];
+        s := TRange.Construct(0, 0);
+        while (s.start <= s.stop) do
+        begin
+          t := Self[q[s.start.Increase]];
+          y := v.BinaryRange(TRange.Construct((t.Y - d), (t.Y + d)));
+          if not y.Employs(-1) then
+          for r := y.start to y.stop do
+		    if not (n[r] = 0) then
+			begin
+			  x := h[r].BinaryRange(TRange.Construct((t.X - d), (t.X + d)));
+			  if not x.Employs(-1) then
+              for k := x.start to x.stop do
+                if ((not m[r][k]) and t.Within(Self[z[r][k]], radius, metric)) then
+                begin
+                  m[r][k] := True;
+                  Dec(n[r]);
+                  q[s.stop.Increment] := z[r][k];
+                end;
+			end;
+        end;
+        SetLength(Result, (g + 1));
+        SetLength(Result[g], (s.stop + 1));
+        for k := 0 to s.stop do
+          Result[g][k] := Self[q[k]];
+        Inc(g);
+      end;
+end;
+
+{==============================================================================]
+  <Clusteryx>
+  @action: Splits TPointArray to groups by radius, using the given metric.
+  @note: Builds X-sorted and Y-sorted index permutations (ax, ay) and value
+         arrays (xv, yv) via bottom-up merge sort (Arrange), then for each
+         point i queries [t.X - d .. t.X + d] and [t.Y - d .. t.Y + d] with
+         BinaryRange (d = Max(0, Ceil(radius))). Scans the smaller window,
+         pre-filters pairs with j > i and the orthogonal coordinate within d,
+         checks exact distance via Within, and merges connected components
+         using path-compressed union-find (Rooot/Join). Returns an empty
+         array when Self is empty, and orders resulting clusters by each
+         component's lowest-indexed point in Self.
+[==============================================================================}
+function TPointArrayHelper.Clusteryx(const radius: Double = 1.0; const metric: TMetrics = dmEuclidean): T2DPointArray; overload;
+var
+  kx, ky, ax, ay, xv, yv, p, m, n: TIntegerArray;
+  l, d, i, j, k, g, r: Integer;
+  rx, ry: TRange;
+  t: TPoint;
+  function Rooot(const index: Integer): Integer;
+  begin
+    Result := index;
+    while (p[Result] <> Result) do
+    begin
+      p[Result] := p[p[Result]];
+      Result := p[Result];
+    end;
+  end;
+  procedure Join(const a, b: Integer);
+  var
+    ra, rb: Integer;
+  begin
+    ra := Rooot(a);
+    rb := Rooot(b);
+    if (ra <> rb) then
+      p[rb] := ra;
+  end;
+  procedure Arrange(const key: TIntegerArray; var order, vals: TIntegerArray);
+  var
+    w: TIntegerArray;
+    wd, a, b, e, u, x1, x2: Integer;
+  begin
+    SetLength(vals, l);
+    SetLength(w, l);
+    for a := 0 to order.Alloc(l) do
+      order[a] := a;
+    wd := 1;
+    while (wd < l) do
+    begin
+      a := 0;
+      while (a < l) do
+      begin
+        b := Min((a + wd), l);
+        e := Min((a + (wd * 2)), l);
+        x1 := a;
+        x2 := b;
+        u := a;
+        while ((x1 < b) and (x2 < e)) do
+        begin
+          if (key[order[x1]] <= key[order[x2]]) then
+            w[u] := order[x1.Increase]
+          else
+            w[u] := order[x2.Increase];
+          Inc(u);
+        end;
+        while (x1 < b) do
+          w[u.Increase] := order[x1.Increase];
+        while (x2 < e) do
+          w[u.Increase] := order[x2.Increase];
+        a := (a + (wd * 2));
+      end;
+      for a := 0 to (l - 1) do
+        order[a] := w[a];
+      wd := (wd * 2);
+    end;
+    for a := 0 to (l - 1) do
+      vals[a] := key[order[a]];
+  end;
+begin
+  l := Self.Length;
+  if (l = 0) then
+    Exit([]);
+  d := Max(0, Ceil(radius));
+  SetLength(kx, l);
+  SetLength(ky, l);
+  SetLength(p, l);
+  for i := 0 to (l - 1) do
+  begin
+    kx[i] := Self[i].X;
+    ky[i] := Self[i].Y;
+    p[i] := i;
+  end;
+  Arrange(kx, ax, xv);
+  Arrange(ky, ay, yv);
+  for i := 0 to (l - 1) do
+  begin
+    t := Self[i];
+    rx := xv.BinaryRange(TRange.Construct((t.X - d), (t.X + d)));
+    ry := yv.BinaryRange(TRange.Construct((t.Y - d), (t.Y + d)));
+    case ((rx.stop - rx.start) <= (ry.stop - ry.start)) of
+      True:
+      for k := rx.start to rx.stop do
+      begin
+        j := ax[k];
+        if ((j > i) and (Abs(Self[j].Y - t.Y) <= d) and (Rooot(j) <> Rooot(i)) and t.Within(Self[j], radius, metric)) then
+          Join(i, j);
+      end;
+      False:
+      for k := ry.start to ry.stop do
+      begin
+        j := ay[k];
+        if ((j > i) and (Abs(Self[j].X - t.X) <= d) and (Rooot(j) <> Rooot(i)) and t.Within(Self[j], radius, metric)) then
+          Join(i, j);
+      end;
+    end;
+  end;
+  SetLength(m, l);
+  SetLength(n, l);
+  for i := 0 to (l - 1) do
+  begin
+    m[i] := -1;
+    n[i] := 0;
+  end;
+  g := 0;
+  for i := 0 to (l - 1) do
+  begin
+    r := Rooot(i);
+    if (m[r] = -1) then
+      m[r] := g.Increase;
+    Inc(n[m[r]]);
+  end;
+  for i := 0 to Result.Alloc(g) do
+  begin
+    SetLength(Result[i], n[i]);
+    n[i] := 0;
+  end;
+  for i := 0 to (l - 1) do
+  begin
+    k := m[Rooot(i)];
+    Result[k][n[k]] := Self[i];
+    Inc(n[k]);
+  end;
+end;
+
+{==============================================================================]
+  <Clustrix>
+  @action: Clusters the point array into spatial groups where points are within the specified radius of each other,
+           utilizing grid optimization and the given distance metric.
+  @returns: A T2DPointArray containing the separated point clusters, or an empty array if the input is empty.
+[==============================================================================}
+function TPointArrayHelper.Clustrix(const radius: Double; const metric: TMetrics = dmEuclidean): T2DPointArray; overload;
+var
+  g: T3DPointArray;
+  s: TIntegerArray;
+  b: TBox;
+  i, j, m, h, w, r, c, k, z, t, q, l, x, y: Integer;
+  p: TPoint;
+begin
+  case High(Self) of
+    -1: Exit([]);
+     0: Exit([Self]);
+  end;
+  b := Self.Bounds();
+  m := Max(1, Ceil(radius));
+  g := Self.Gridify(m, m, b);
+  h := System.Length(g);
+  w := g[0].Length;
+  SetLength(s, (h * w));
+  for r := 0 to (h - 1) do
+    for c := 0 to (w - 1) do
+      s[(r * w) + c] := g[r][c].Length;
+  SetLength(Result, Self.Length);
+  t := 0;
+  for r := 0 to (h - 1) do
+    for c := 0 to (w - 1) do
+      while (s[(r * w) + c] > 0) do
+      begin
+        SetLength(Result[t], 16);
+        Result[t][0] := g[r][c][s[r * w + c].Decrement];
+        l := 1;
+        q := 0;
+        while (q < l) do
+        begin
+          p := Result[t][q];
+          y := ((p.Y - b.Y1) div m);
+          x := ((p.X - b.X1) div m);
+          for i := Max(0, (y - 1)) to Min((h - 1), (y + 1)) do
+            for j := Max(0, (x - 1)) to Min((w - 1), (x + 1)) do
+            begin
+              z := ((i * w) + j);
+              k := 0;
+              while (k < s[z]) do
+                if p.Within(g[i][j][k], radius, metric) then
+                begin
+                  if (l = Result[t].Length) then
+                    SetLength(Result[t], (l * 2));
+                  Result[t][l.Increase] := g[i][j][k];
+                  g[i][j][k] := g[i][j][s[z].Decrement];
+                end else
+                  Inc(k);
+            end;
+          Inc(q);
+        end;
+        SetLength(Result[t.Increase], l);
+      end;
+  SetLength(Result, t);
+end;
+
+{==============================================================================]
   <RCluster>
   @action: Groups points into rectangular clusters based on X/Y radius thresholds.
   @note: Uses a grid-based flood-fill algorithm; points are considered connected
@@ -1096,70 +1514,6 @@ begin
     1: Result := Self.Grouping(g);
     2: Result := Self.Grouped(g);
   end;
-end;
-
-{==============================================================================]
-  <Clustrix>
-  @action: Clusters the point array into spatial groups where points are within the specified radius of each other,
-           utilizing grid optimization and the given distance metric.
-  @returns: A T2DPointArray containing the separated point clusters, or an empty array if the input is empty.
-[==============================================================================}
-function TPointArrayHelper.Clustrix(const radius: Double; const metric: TMetrics = dmEuclidean): T2DPointArray; overload;
-var
-  g: T3DPointArray;
-  s: TIntegerArray;
-  b: TBox;
-  i, j, m, h, w, r, c, k, z, t, q, l, x, y: Integer;
-  p: TPoint;
-begin
-  case High(Self) of
-    -1: Exit([]);
-     0: Exit([Self]);
-  end;
-  b := Self.Bounds();
-  m := Max(1, Ceil(radius));
-  g := Self.Gridify(m, m, b);
-  h := System.Length(g);
-  w := g[0].Length;
-  SetLength(s, (h * w));
-  for r := 0 to (h - 1) do
-    for c := 0 to (w - 1) do
-      s[(r * w) + c] := g[r][c].Length;
-  SetLength(Result, Self.Length);
-  t := 0;
-  for r := 0 to (h - 1) do
-    for c := 0 to (w - 1) do
-      while (s[(r * w) + c] > 0) do
-      begin
-        SetLength(Result[t], 16);
-        Result[t][0] := g[r][c][s[r * w + c].Decrement];
-        l := 1;
-        q := 0;
-        while (q < l) do
-        begin
-          p := Result[t][q];
-          y := ((p.Y - b.Y1) div m);
-          x := ((p.X - b.X1) div m);
-          for i := Max(0, (y - 1)) to Min((h - 1), (y + 1)) do
-            for j := Max(0, (x - 1)) to Min((w - 1), (x + 1)) do
-            begin
-              z := ((i * w) + j);
-              k := 0;
-              while (k < s[z]) do
-                if p.Within(g[i][j][k], radius, metric) then
-                begin
-                  if (l = Result[t].Length) then
-                    SetLength(Result[t], (l * 2));
-                  Result[t][l.Increase] := g[i][j][k];
-                  g[i][j][k] := g[i][j][s[z].Decrement];
-                end else
-                  Inc(k);
-            end;
-          Inc(q);
-        end;
-        SetLength(Result[t.Increase], l);
-      end;
-  SetLength(Result, t);
 end;
 
 {==============================================================================]
