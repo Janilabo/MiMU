@@ -54,6 +54,8 @@
   MIN_INT64: Int64 = -9223372036854775808;
   MAX_INT64: Int64 = 9223372036854775807;
   
+  SHELL_GAPS: array[0..15] of Integer = (340000, 151000, 67000, 29800, 13250, 5890, 2618, 1164, 701, 301, 132, 57, 23, 10, 4, 1);
+  
   {$DEFINE TYPES}
   type
     TByteSet = set of Byte;

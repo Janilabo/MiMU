@@ -21,6 +21,7 @@
 {$I @TPointArray/Classification.inc}
 {$I @TPointArray/Complement.inc}
 {$I @TPointArray/Deduplicate.inc}
+{$I @TPointArray/Distance.inc}
 {$I @TPointArray/Extraction.inc}
 {$I @TPointArray/Fill.inc}
 {$I @TPointArray/Grouping.inc}

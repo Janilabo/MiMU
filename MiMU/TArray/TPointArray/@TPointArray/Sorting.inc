@@ -1,6 +1,8 @@
 {$IFDEF HELPERS}
 function HeapSortByXY(const oAscending: Boolean = True): Integer; overload;
 function HeapSortByYX(const oAscending: Boolean = True): Integer; overload;
+function ShellSortByXY(const oAscending: Boolean = True): Integer; overload;
+function ShellSortByYX(const oAscending: Boolean = True): Integer; overload;
 
 function XCountingSort(const oAscending: Boolean = True): TRange; overload;
 function YCountingSort(const oAscending: Boolean = True): TRange; overload;
@@ -135,6 +137,84 @@ begin
   begin
     Self.Switch(0, i);
     SiftDown(0, (i - 1));
+  end;
+end;
+
+{==============================================================================]
+  <ShellSortByXY>
+  @action: Sorts points in place by (X, Y) using a diminishing-gap Shell sort.
+  @note: In-place, non-recursive, and compact for small to moderate arrays
+         (up to a few thousand points); avoid for hundreds of thousands or
+         millions of points where O(N log N) or counting/grid sorts scale better.
+[==============================================================================}
+function TPointArrayHelper.ShellSortByXY(const oAscending: Boolean = True): Integer; overload;
+var
+  g, q, i, j: Integer;
+  s: TPoint;
+  function Z(const A, B: TPoint): Boolean;
+  begin
+    if oAscending then
+      Result := ((A.X < B.X) or ((A.X = B.X) and (A.Y < B.Y)))
+    else
+      Result := ((A.X > B.X) or ((A.X = B.X) and (A.Y > B.Y)));
+  end;
+begin
+  Result := Self.Length;
+  if (Result > 1) then
+  for g := Low(SHELL_GAPS) to High(SHELL_GAPS) do
+  begin
+    q := SHELL_GAPS[g];
+    if (q < Result) then
+    for i := q to (Result - 1) do
+    begin
+      s := Self[i];
+      j := i;
+      while ((j >= q) and Z(s, Self[j - q])) do
+      begin
+        Self[j] := Self[j - q];
+        Dec(j, q);
+      end;
+      Self[j] := s;
+    end;
+  end;
+end;
+
+{==============================================================================]
+  <ShellSortByYX>
+  @action: Sorts points in place by (Y, X) using a diminishing-gap Shell sort.
+  @note: In-place, non-recursive, and compact for small to moderate arrays
+         (up to a few thousand points); avoid for hundreds of thousands or
+         millions of points where O(N log N) or counting/grid sorts scale better.
+[==============================================================================}
+function TPointArrayHelper.ShellSortByYX(const oAscending: Boolean = True): Integer; overload;
+var
+  g, q, i, j: Integer;
+  s: TPoint;
+  function Z(const A, B: TPoint): Boolean;
+  begin
+    if oAscending then
+      Result := ((A.Y < B.Y) or ((A.Y = B.Y) and (A.X < B.X)))
+    else
+      Result := ((A.Y > B.Y) or ((A.Y = B.Y) and (A.X > B.X)));
+  end;
+begin
+  Result := Self.Length;
+  if (Result > 1) then
+  for g := Low(SHELL_GAPS) to High(SHELL_GAPS) do
+  begin
+    q := SHELL_GAPS[g];
+    if (q < Result) then
+    for i := q to (Result - 1) do
+    begin
+      s := Self[i];
+      j := i;
+      while ((j >= q) and Z(s, Self[j - q])) do
+      begin
+        Self[j] := Self[j - q];
+        Dec(j, q);
+      end;
+      Self[j] := s;
+    end;
   end;
 end;
 
