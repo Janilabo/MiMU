@@ -1,4 +1,6 @@
 {$IFDEF HELPERS}
+function Euclided(const target: TPoint; const radius: Double = 1.0): TPointArray; overload;
+
 function Nearby(const target: TPoint; const radius: Double; const distFunc: TDistance): TPointArray; overload;
 function Nearby(const target: TPoint; const radius: Double = 1.0; const metric: TMetrics = dmEuclidean): TPointArray; overload;
 function Nearby(const target: TPoint; const xRadius, yRadius: Integer): TPointArray; overload;
@@ -8,6 +10,35 @@ function Nearby(const targets: TPointArray; const xRadius, yRadius: Integer): TP
 {$ENDIF}
 
 {$IFDEF IMPLEMENTATION}
+{==============================================================================]
+  <Euclided>
+  @action: Returns a new point array containing all points within a given
+           Euclidean radius of a target point, preserving their original order.
+  @note: Pre-filters candidates against an axis-aligned bounding box of half-width
+         Ceil(radius), then compares squared Euclidean distance against
+         Trunc(radius * radius) to avoid Sqrt calls.
+[==============================================================================}
+function TPointArrayHelper.Euclided(const target: TPoint; const radius: Double = 1.0): TPointArray; overload;
+var
+  i, l, r: Integer;
+  x, y, s: Int64;
+  b: TBox;
+begin
+  r := Ceil(radius);
+  s := Trunc(radius * radius);
+  b := TBox.Construct((target.X - r), (target.Y - r), (target.X + r), (target.Y + r));
+  l := 0;
+  for i := 0 to Result.Alloc(Self.Length) do
+    if not ((Self[i].X < b.X1) or (Self[i].X > b.X2) or (Self[i].Y < b.Y1) or (Self[i].Y > b.Y2)) then
+    begin
+      x := (Self[i].X - target.X);
+      y := (Self[i].Y - target.Y);
+      if ((x * x) + (y * y) <= s) then
+        Result[l.Increase] := Self[i];
+  end;
+  SetLength(Result, l);
+end;
+
 {==============================================================================]
   <Nearby>
   @action: Returns all points from this array that lie within a given radius

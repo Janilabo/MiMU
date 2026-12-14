@@ -43,11 +43,18 @@ function Xd(const aIndices: TIntegerArray): TIntegerArray; overload;
 function Yd(const aIndices: TIntegerArray): TIntegerArray; overload;
 function Zip(const xArr, yArr: TIntegerArray): Integer; overload;
 function Zip(const sAxes: T2DIntegerArray): Integer; overload;
+function ToX: TIntegerArray; overload;
+function ToY: TIntegerArray; overload;
 
 function Xrev: TIntegerArray; overload;
 function Yrev: TIntegerArray; overload;
 function Xrray: TIntegerArray; overload;
 function Yrray: TIntegerArray; overload;
+
+function XandY(out xFields, yFields: TIntegerArray; const oAscending: Boolean = True): TBox; overload;
+
+function PullX(const aReverse: Boolean = False): TIntegerArray; overload;
+function PullY(const aReverse: Boolean = False): TIntegerArray; overload;
 {$ENDIF}
 
 {$IFDEF IMPLEMENTATION}
@@ -1132,6 +1139,62 @@ begin
 end;
 
 {==============================================================================]
+  <ToX>
+  @action: Returns the unique X values in order of first appearance.
+  @note: Byte flags over the X range: O(n + rangeX) time and memory.
+         The inner loop has no data-dependent branch: every iteration writes
+         the candidate value, and the write index advances only when the value
+         was unseen. Same result as GetX, faster on unpredictable (random) data.
+[==============================================================================}
+function TPointArrayHelper.ToX: TIntegerArray; overload;
+var
+  i, k, r: Integer;
+  x, y: TRange;
+  s: array of Byte;
+begin
+  if (Result.SetSize(Self.Survey(x, y)) = 0) then
+    Exit;
+  SetLength(s, x.Size);
+  r := 0;
+  for i := 0 to High(Result) do
+  begin
+    k := (Self[i].X - x.start);
+    Result[r] := Self[i].X;
+    r := (r + (1 - Integer(s[k])));
+    s[k] := 1;
+  end;
+  SetLength(Result, r);
+end;
+
+{==============================================================================]
+  <ToY>
+  @action: Returns the unique Y values in order of first appearance.
+  @note: Byte flags over the Y range: O(n + rangeY) time and memory.
+         The inner loop has no data-dependent branch: every iteration writes
+         the candidate value, and the write index advances only when the value
+         was unseen. Same result as GetY, faster on unpredictable (random) data.
+[==============================================================================}
+function TPointArrayHelper.ToY: TIntegerArray; overload;
+var
+  i, k, r: Integer;
+  x, y: TRange;
+  s: array of Byte;
+begin
+  if (Result.SetSize(Self.Survey(x, y)) = 0) then
+    Exit;
+  SetLength(s, y.Size);
+  r := 0;
+  for i := 0 to High(Result) do
+  begin
+    k := (Self[i].Y - y.start);
+    Result[r] := Self[i].Y;
+    r := (r + (1 - Integer(s[k])));
+    s[k] := 1;
+  end;
+  SetLength(Result, r);
+end;
+
+{==============================================================================]
   <Xrev>
   @action: Extracts the X-coordinates of the point array in reverse order.
   @note: Result[0] is the X of the last point.
@@ -1239,5 +1302,127 @@ begin
     Inc(s);
     Inc(r);
   end;
+end;
+
+{==============================================================================]
+  <XandY>
+  @action: Extracts unique sorted X and Y coordinate arrays from the point
+           array and returns their bounding box.
+  @note: Initializes Result to an inverted sentinel TBox and exits with empty
+         xFields and yFields when the point array is empty. Collects X and Y
+         values and tracks min/max bounds in one pass, sorts each axis via
+         CSort in ascending (default) or descending order per oAscending, and
+         deduplicates in place via Compress.
+[==============================================================================}
+function TPointArrayHelper.XandY(out xFields, yFields: TIntegerArray; const oAscending: Boolean = True): TBox; overload;
+var
+  i: Integer;
+begin
+  Result := TBox.Construct(High(Integer), High(Integer), Low(Integer), Low(Integer));
+  if (xFields.SetSize(yFields.SetSize(Self.Length)) = 0) then
+    Exit;
+  for i := 0 to High(Self) do
+  begin
+    if (Self[i].X < Result.X1) then
+      Result.X1 := Self[i].X
+    else if (Self[i].X > Result.X2) then
+      Result.X2 := Self[i].X;
+    if (Self[i].Y < Result.Y1) then
+      Result.Y1 := Self[i].Y
+    else if (Self[i].Y > Result.Y2) then
+      Result.Y2 := Self[i].Y;
+    xFields[i] := Self[i].X;
+    yFields[i] := Self[i].Y;
+  end;
+  xFields.CSort(Result.X1, Result.X2, oAscending);
+  yFields.CSort(Result.Y1, Result.Y2, oAscending);
+  xFields.Compress;
+  yFields.Compress;
+end;
+
+{==============================================================================]
+  <PullX>
+  @action: Returns the unique X-coordinates from the point array in order of
+           first appearance, optionally scanning from the end of the array.
+  @note: Returns an empty array if the point array is empty.
+         Uses a dictionary with preallocated capacity for O(n) average-case
+         deduplication, then trims the result to the unique element count.
+         When aReverse is True, scans from High down to 0 before deduplicating.
+[==============================================================================}
+function TPointArrayHelper.PullX(const aReverse: Boolean = False): TIntegerArray; overload;
+var
+  i, s, r: Integer;
+  d: specialize TDictionary<Integer, Byte>;
+begin
+  s := Self.Length;
+  if (Result.SetSize(s) = 0) then
+    Exit;
+  r := 0;
+  d := specialize TDictionary<Integer, Byte>.Create;
+  try
+    d.Capacity := s;
+    case aReverse of
+      False:
+      for i := 0 to (s - 1) do
+        if not d.ContainsKey(Self[i].X) then
+        begin
+          d.Add(Self[i].X, 1);
+          Result[r.Increase] := Self[i].X;
+        end;
+      True:
+      for i := (s - 1) downto 0 do
+        if not d.ContainsKey(Self[i].X) then
+        begin
+          d.Add(Self[i].X, 1);
+          Result[r.Increase] := Self[i].X;
+        end;
+    end;
+  finally
+    d.Free;
+  end;
+  SetLength(Result, r);
+end;
+
+{==============================================================================]
+  <PullY>
+  @action: Returns the unique Y-coordinates from the point array in order of
+           first appearance, optionally scanning from the end of the array.
+  @note: Returns an empty array if the point array is empty.
+         Uses a dictionary with preallocated capacity for O(n) average-case
+         deduplication, then trims the result to the unique element count.
+         When aReverse is True, scans from High down to 0 before deduplicating.
+[==============================================================================}
+function TPointArrayHelper.PullY(const aReverse: Boolean = False): TIntegerArray; overload;
+var
+  i, s, r: Integer;
+  d: specialize TDictionary<Integer, Byte>;
+begin
+  s := Self.Length;
+  if (Result.SetSize(s) = 0) then
+    Exit;
+  r := 0;
+  d := specialize TDictionary<Integer, Byte>.Create;
+  try
+    d.Capacity := s;
+    case aReverse of
+      False:
+      for i := 0 to (s - 1) do
+        if not d.ContainsKey(Self[i].Y) then
+        begin
+          d.Add(Self[i].Y, 1);
+          Result[r.Increase] := Self[i].Y;
+        end;
+      True:
+      for i := (s - 1) downto 0 do
+        if not d.ContainsKey(Self[i].Y) then
+        begin
+          d.Add(Self[i].Y, 1);
+          Result[r.Increase] := Self[i].Y;
+        end;
+    end;
+  finally
+    d.Free;
+  end;
+  SetLength(Result, r);
 end;
 {$ENDIF}

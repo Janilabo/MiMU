@@ -1,4 +1,7 @@
 {$IFDEF HELPERS}
+function HeapSortByXY(const oAscending: Boolean = True): Integer; overload;
+function HeapSortByYX(const oAscending: Boolean = True): Integer; overload;
+
 function XCountingSort(const oAscending: Boolean = True): TRange; overload;
 function YCountingSort(const oAscending: Boolean = True): TRange; overload;
 function CountingSort(const oAscending: Boolean = True): TBox; overload;
@@ -41,6 +44,100 @@ function Rasterized: TPointArray; overload;
 {$ENDIF}
 
 {$IFDEF IMPLEMENTATION}
+{==============================================================================]
+  <HeapSortByXY>
+  @action: Sorts points in place by (X, Y) using an iterative binary heap.
+  @note: Guaranteed O(N log N) worst-case time and O(1) auxiliary space.
+[==============================================================================}
+function TPointArrayHelper.HeapSortByXY(const oAscending: Boolean = True): Integer; overload;
+  function Less(const A, B: TPoint): Boolean;
+  begin
+    if oAscending then
+      Result := (A.X < B.X) or ((A.X = B.X) and (A.Y < B.Y))
+    else
+      Result := (A.X > B.X) or ((A.X = B.X) and (A.Y > B.Y));
+  end;
+  procedure SiftDown(startID, endID: Integer);
+  var
+    r, c, s: Integer;
+  begin
+    r := startID;
+    while (((r * 2) + 1) <= endID) do
+    begin
+      c := ((r * 2) + 1);
+      s := r;
+      if Less(Self[s], Self[c]) then
+        s := c;
+      if (((c + 1) <= endID) and Less(Self[s], Self[c + 1])) then
+        s := (c + 1);
+      if (s = r) then
+        Exit;
+      Self.Switch(r, s);
+      r := s;
+    end;
+  end;
+var
+  i: Integer;
+begin
+  Result := Self.Length;
+  if (Result < 2) then
+    Exit;
+  for i := ((Result - 2) div 2) downto 0 do
+    SiftDown(i, Result - 1);
+  for i := (Result - 1) downto 1 do
+  begin
+    Self.Switch(0, i);
+    SiftDown(0, (i - 1));
+  end;
+end;
+
+{==============================================================================]
+  <HeapSortByYX>
+  @action: Sorts points in place by (Y, X) using an iterative binary heap.
+  @note: Guaranteed O(N log N) worst-case time and O(1) auxiliary space.
+[==============================================================================}
+function TPointArrayHelper.HeapSortByYX(const oAscending: Boolean = True): Integer; overload;
+  function Less(const A, B: TPoint): Boolean;
+  begin
+    if oAscending then
+      Result := (A.Y < B.Y) or ((A.Y = B.Y) and (A.X < B.X))
+    else
+      Result := (A.Y > B.Y) or ((A.Y = B.Y) and (A.X > B.X));
+  end;
+  procedure SiftDown(startID, endID: Integer);
+  var
+    r, c, s: Integer;
+  begin
+    r := startID;
+    while (((r * 2) + 1) <= endID) do
+    begin
+      c := ((r * 2) + 1);
+      s := r;
+      if Less(Self[s], Self[c]) then
+        s := c;
+      if (((c + 1) <= endID) and Less(Self[s], Self[c + 1])) then
+        s := (c + 1);
+      if (s = r) then
+        Exit;
+      Self.Switch(r, s);
+      r := s;
+    end;
+  end;
+var
+  i: Integer;
+begin
+  Result := Self.Length;
+  if (Result < 2) then
+    Exit;
+  for i := ((Result - 2) div 2) downto 0 do
+    SiftDown(i, Result - 1);
+  for i := (Result - 1) downto 1 do
+  begin
+    Self.Switch(0, i);
+    SiftDown(0, (i - 1));
+  end;
+end;
+
 {==============================================================================]
   <XCountingSort>
   @action: Sorts the point array in place by each point's X coordinate using counting sort.
