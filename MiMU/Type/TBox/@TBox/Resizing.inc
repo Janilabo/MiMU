@@ -10,6 +10,11 @@ function ResizeTop(const change: Integer): TBox;
 function ResizeTopLeft(const change: Integer): TBox;
 function ResizeTopRight(const change: Integer): TBox;
 function ResizeVertically(const change: Integer): TBox;
+
+function Xplace(const val: Integer = 0): TBox; overload;
+function Yplace(const val: Integer = 0): TBox; overload;
+function Xpply(const val: Integer = 0): TBox; overload;
+function Ypply(const val: Integer = 0): TBox; overload;
 {$ENDIF}
 
 {$IFDEF IMPLEMENTATION}
@@ -154,5 +159,53 @@ begin
   Result.Y1 := (Self.Y1 - change);
   Result.X2 := Self.X2;
   Result.Y2 := (Self.Y2 + change);
+end;
+
+{==============================================================================]
+  <Xplace>
+  @action: Sets both horizontal bounds (X1 and X2) to val and returns the box.
+  @note: Mutates Self in place before assigning Result := Self so calls can be chained.
+[==============================================================================}
+function TBox.Xplace(const val: Integer = 0): TBox; overload;
+begin
+  Self.X1 := val;
+  Self.X2 := val;
+  Result := Self;
+end;
+
+{==============================================================================]
+  <Yplace>
+  @action: Sets both vertical bounds (Y1 and Y2) to val and returns the box.
+  @note: Mutates Self in place before assigning Result := Self so calls can be chained.
+[==============================================================================}
+function TBox.Yplace(const val: Integer = 0): TBox; overload;
+begin
+  Self.Y1 := val;
+  Self.Y2 := val;
+  Result := Self;
+end;
+
+{==============================================================================]
+  <Xpply>
+  @action: Returns the previous box state and sets both horizontal bounds (X1 and X2) to val.
+  @note: Assigns Result := Self before mutating Self.X1 and Self.X2 so the caller receives the prior bounds.
+[==============================================================================}
+function TBox.Xpply(const val: Integer = 0): TBox; overload;
+begin
+  Result := Self;
+  Self.X1 := val;
+  Self.X2 := val;
+end;
+
+{==============================================================================]
+  <Ypply>
+  @action: Returns the previous box state and sets both vertical bounds (Y1 and Y2) to val.
+  @note: Assigns Result := Self before mutating Self.Y1 and Self.Y2 so the caller receives the prior bounds.
+[==============================================================================}
+function TBox.Ypply(const val: Integer = 0): TBox; overload;
+begin
+  Result := Self;
+  Self.Y1 := val;
+  Self.Y2 := val;
 end;
 {$ENDIF}

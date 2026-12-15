@@ -1,16 +1,17 @@
 {$IFDEF HELPERS}
 function BBox: TBox; overload;
 function Bordure: TBox; overload;
-function Boundaries: TBox;
-function BoundingBox: TBox;
+function Boundaries: TBox; overload;
+function Boundify: TBox; overload;
+function BoundingBox: TBox; overload;
 function Bounds: TBox; overload;
 function Bounds(var width, height: Integer): TBox; overload;
 function Bourne: TBox; overload;
-function Box: TBox;
-function Boxed: TBox;
+function Box: TBox; overload;
+function Boxed: TBox; overload;
 function Coverage: TBox; overload;
-function Extent: TBox;
-function MinMax: TBox;
+function Extent: TBox; overload;
+function MinMax: TBox; overload;
 function Region: TBox; overload;
 
 function Survey(var xWise, yWise: TRange): Integer; overload;
@@ -153,7 +154,7 @@ end;
   @action: Returns bounding box around TPointArray arr.
   @note: None.
 [==============================================================================}
-function TPointArrayHelper.Boundaries: TBox;
+function TPointArrayHelper.Boundaries: TBox; overload;
   function BR(const arr: TPointArray; const L, R: Integer): TBox;
   var
     M: Integer;
@@ -170,11 +171,25 @@ begin
 end;
 
 {==============================================================================]
+  <Boundify>
+  @action: Computes the smallest axis-aligned bounding box (TBox) that encloses all points in a TPointArray.
+  @note: Returns an inverted sentinel box (High(Integer), High(Integer), Low(Integer), Low(Integer)) when Self is empty.
+[==============================================================================}
+function TPointArrayHelper.Boundify: TBox; overload;
+var
+  i: Integer;
+begin
+  Result := TBox.Construct(High(Integer), High(Integer), Low(Integer), Low(Integer));
+  for i := 0 to High(Self) do
+    Result := TBox.Construct(Min(Self[i].X, Result.X1), Min(Self[i].Y, Result.Y1), Max(Self[i].X, Result.X2), Max(Self[i].Y, Result.Y2));
+end;
+
+{==============================================================================]
   <BoundingBox>
   @action: Returns bounding box around TPointArray arr.
   @note: None.
 [==============================================================================}
-function TPointArrayHelper.BoundingBox: TBox;
+function TPointArrayHelper.BoundingBox: TBox; overload;
 var
   i: Integer;
   a, b: TIntegerArray;
@@ -263,7 +278,7 @@ end;
   @action: Returns bounding box around TPointArray arr.
   @note: None.
 [==============================================================================}
-function TPointArrayHelper.Box: TBox;
+function TPointArrayHelper.Box: TBox; overload;
 var
   P: TPoint;
 begin
@@ -279,7 +294,7 @@ end;
   @action: Returns bounding box around TPointArray arr.
   @note: None.
 [==============================================================================}
-function TPointArrayHelper.Boxed: TBox;
+function TPointArrayHelper.Boxed: TBox; overload;
 var
   i: Integer;
 begin
@@ -333,7 +348,7 @@ end;
   @action: Returns bounding box around TPointArray arr.
   @note: None.
 [==============================================================================}
-function TPointArrayHelper.Extent: TBox;
+function TPointArrayHelper.Extent: TBox; overload;
 var
   h, v: TIntegerArray;
   z: Integer;
@@ -352,7 +367,7 @@ end;
   @action: Returns bounding box around TPointArray arr.
   @note: None.
 [==============================================================================}
-function TPointArrayHelper.MinMax: TBox;
+function TPointArrayHelper.MinMax: TBox; overload;
 var
   i: Integer;
 begin
