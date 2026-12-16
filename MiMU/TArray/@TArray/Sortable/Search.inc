@@ -2,6 +2,7 @@
 function Fathom(const item: MType; const oAscending: Boolean = True): Integer; overload;
 function Sift(const item: MType; const oAscending: Boolean = True): Integer; overload;
 function FibonacciSearch(const item: MType; const oAscending: Boolean = True): Integer; overload;
+function Spot(const item: MType; const oAscending: Boolean = True): Integer; overload;
 
 function Disparify(const items: MArray): Integer; overload;
 function Disparity(const items: MArray; const oAscending: Boolean = True): Integer; overload;
@@ -186,6 +187,36 @@ begin
   end;
   if ((F.stop = 1) and ((o + 1) <= H) and (Self[o + 1] = item)) then
     Exit(o + 1);
+  Result := -1;
+end;
+
+{==============================================================================]
+  <Spot>
+  @action: Returns the index of the first element equal to item in a sorted array, or -1 if not found.
+  @note: Assumes Self is sorted per oAscending (True = ascending, False = descending), checks outer bounds before scanning, and stops early once past item's position.
+[==============================================================================}
+function MArrayHelper.Spot(const item: MType; const oAscending: Boolean = True): Integer; overload;
+var
+  h: Integer;
+begin
+  h := High(Self);
+  if (h > -1) then
+  case oAscending of
+    True:
+    if ((item >= Self[0]) and (item <= Self[h])) then
+    for Result := 0 to h do
+      if (Self[Result] = item) then
+        Exit
+      else if (item < Self[Result]) then
+        Break;
+    False:
+    if ((item >= Self[h]) and (item <= Self[0])) then
+    for Result := 0 to h do
+      if (Self[Result] = item) then
+        Exit
+      else if (item > Self[Result]) then
+        Break;
+  end;
   Result := -1;
 end;
 

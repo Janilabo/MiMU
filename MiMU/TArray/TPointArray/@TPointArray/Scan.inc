@@ -6,6 +6,10 @@ function Yvalued(const values: TIntegerArray): TIntegerArray; overload;
 
 function Scan(const area: TBox): TIntegerArray; overload;
 function Scan(const area: TCircle): TIntegerArray; overload;
+
+function Employment(const aValue: Integer): TIntegerArray; overload;
+function Employment(const aRange: TRange): TIntegerArray; overload;
+function Employment(const aValues: TIntegerArray): TIntegerArray; overload;
 {$ENDIF}
 
 {$IFDEF IMPLEMENTATION}
@@ -134,6 +138,45 @@ begin
     for i := 0 to Result.Alloc(Self.Length) do
       if area.Contains(Self[i]) then
         Result[r.Increase] := i;
+  SetLength(Result, r);
+end;
+
+{==============================================================================]
+  <Employment>
+  @action: Returns the indices of all points in Self whose X or Y coordinate matches aValue, falls within aRange, or appears in aValues.
+  @note: Non-mutating; evaluates logical OR across X and Y checks, preserves ascending index order, pre-allocates up to Self.Length, and trims Result to r.
+[==============================================================================}
+function TPointArrayHelper.Employment(const aValue: Integer): TIntegerArray; overload;
+var
+  i, r: Integer;
+begin
+  r := 0;
+  for i := 0 to Result.Alloc(Self.Length) do
+    if ((Self[i].X = aValue) or (Self[i].Y = aValue)) then
+      Result[r.Increase] := i;
+  SetLength(Result, r);
+end;
+
+function TPointArrayHelper.Employment(const aRange: TRange): TIntegerArray; overload;
+var
+  i, r: Integer;
+begin
+  r := 0;
+  for i := 0 to Result.Alloc(Self.Length) do
+    if (aRange.Contains(Self[i].X) or aRange.Contains(Self[i].Y)) then
+      Result[r.Increase] := i;
+  SetLength(Result, r);
+end;
+
+function TPointArrayHelper.Employment(const aValues: TIntegerArray): TIntegerArray; overload;
+var
+  i, r: Integer;
+begin
+  r := 0;
+  if (aValues.Length > 0) then
+  for i := 0 to Result.Alloc(Self.Length) do
+    if (aValues.Contains(Self[i].X) or aValues.Contains(Self[i].Y)) then
+      Result[r.Increase] := i;
   SetLength(Result, r);
 end;
 {$ENDIF}
