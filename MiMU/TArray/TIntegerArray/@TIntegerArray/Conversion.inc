@@ -3,6 +3,7 @@ function AsRanges(const oAscending: Boolean = True): TRangeArray; overload;
 function Charify: TCharArray; overload;
 function Charify(var str: string): TCharArray; overload;
 function Intervals: TRangeArray; overload;
+function Pointify: TPointArray; overload;
 function Ranges: TRangeArray; overload;
 function Ranges(const aAscending: Boolean): TRangeArray; overload;
 function Stringify: string; overload;
@@ -125,6 +126,24 @@ begin
   end;
   for i := 0 to Result.Alloc(l - 1) do
     Result[i].Create(Self[i], Self[i + 1]);
+end;
+
+{==============================================================================]
+  <Pointify>
+  @action:  Reconstructs a point array from a flat integer array containing X values followed by Y values.
+  @note: Pair count is Self.Length div 2; index i gets X = Self[i] and Y = Self[(Self.Length div 2) + i].
+         Odd trailing elements are ignored.
+[==============================================================================}
+function TIntegerArrayHelper.Pointify: TPointArray; overload;
+var
+  i, l: Integer;
+begin
+  l := (Self.Length div 2); 
+  for i := 0 to Result.Alloc(l) do
+  begin
+    Result[i].X := Self[i];
+    Result[i].Y := Self[l + i];
+  end;
 end;
 
 {==============================================================================]

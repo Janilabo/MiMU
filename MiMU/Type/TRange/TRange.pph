@@ -26,6 +26,7 @@
 {$I @TRange/Frame.inc}
 {$I @TRange/Identity.inc}
 {$I @TRange/Inclination.inc}
+{$I @TRange/Inclusion.inc}
 {$I @TRange/Indexing.inc}
 {$I @TRange/Mapping.inc}
 {$I @TRange/Metrics.inc}

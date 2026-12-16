@@ -55,6 +55,9 @@ function XandY(out xFields, yFields: TIntegerArray; const oAscending: Boolean = 
 
 function PullX(const aReverse: Boolean = False): TIntegerArray; overload;
 function PullY(const aReverse: Boolean = False): TIntegerArray; overload;
+
+function Employees(const rAscending: Boolean = True): TIntegerArray; overload;
+function Employers(const rAscending: Boolean = True): TIntegerArray; overload;
 {$ENDIF}
 
 {$IFDEF IMPLEMENTATION}
@@ -1424,5 +1427,36 @@ begin
     d.Free;
   end;
   SetLength(Result, r);
+end;
+
+{==============================================================================]
+  <Employees>
+  @action: Flattens all X and Y coordinates from the point array into a sorted, deduplicated integer array.
+  @note: Calls Integerify first; returns immediately if length is less than 2, otherwise sorts via QuickSort(rAscending) and deduplicates via Compress.
+[==============================================================================}
+function TPointArrayHelper.Employees(const rAscending: Boolean = True): TIntegerArray; overload;
+begin
+  Result := Self.Integerify;
+  if (Result.Length < 2) then
+    Exit;
+  Result.QuickSort(rAscending);
+  Result.Compress;
+end;
+
+{==============================================================================]
+  <Employers>
+  @action: Collects all X and Y coordinates from the point array into a sorted integer array via binary insertion.
+  @note: Iterates from 0 to High(Self), calling BinarySupply on Self[i].X and Self[i].Y with rAscending; standard 'and' evaluates both calls per point.
+[==============================================================================}
+function TPointArrayHelper.Employers(const rAscending: Boolean = True): TIntegerArray; overload;
+var
+  i: Integer;
+begin
+  Result := [];
+  for i := 0 to High(Self) do
+  begin
+    Result.BinarySupply(Self[i].X, rAscending);
+    Result.BinarySupply(Self[i].Y, rAscending);
+  end;
 end;
 {$ENDIF}

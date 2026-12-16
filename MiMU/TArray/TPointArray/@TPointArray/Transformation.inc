@@ -1,10 +1,29 @@
 {$IFDEF HELPERS}
+function Integerify: TIntegerArray; overload;
 function Interleaved: TIntegerArray; overload;
 function FrameLinks(const dist: Integer; const area: TBox): TPointArray; overload;
 function FrameLinks(const dist: Integer = 1): TPointArray; overload;
 {$ENDIF}
 
 {$IFDEF IMPLEMENTATION}
+{==============================================================================]
+  <Integerify>
+  @action: Flattens a point array into a single integer array with all X values followed by all Y values.
+  @note: Output length is 2 * Length(Self); index i holds Self[i].X and index Length(Self) + i holds Self[i].Y.
+[==============================================================================}
+function TPointArrayHelper.Integerify: TIntegerArray; overload;
+var
+  i, l: Integer;
+begin
+  l := Self.Length;
+  SetLength(Result, (l * 2));
+  for i := 0 to (l - 1) do
+  begin
+    Result[i] := Self[i].X;
+    Result[l + i] := Self[i].Y;
+  end;
+end;
+
 {==============================================================================]
   <Interleaved>
   @action: Flattens the point array into a single integer array: X0, Y0, X1, Y1, ...
