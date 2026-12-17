@@ -10,12 +10,14 @@ function JustY: TIntegerArray; overload;
 function Axed: T2DIntegerArray; overload;
 function Axed(var X, Y: TIntegerArray): Integer; overload;
 function Axes(var X, Y: TIntegerArray): Integer; overload;
+function Axez(var X, Y: TIntegerArray): Integer; overload;
+function Axify(var X, Y: TIntegerArray): Integer; overload;
+function Axys(out xFields, yFields: TIntegerArray): Integer; overload;
 function GetX: TIntegerArray; overload;
 function GetY: TIntegerArray; overload;
 function GetXs(const rAscending: Boolean = True): TIntegerArray; overload;
 function GetYs(const rAscending: Boolean = True): TIntegerArray; overload;
 function Project(var sX, sY: TIntegerArray): TBox; overload;
-function Axys(out xFields, yFields: TIntegerArray): Integer; overload;
 function ToXs: TIntegerArray; overload;
 function ToYs: TIntegerArray; overload;
 function Unzip(var xArr, yArr: TIntegerArray): Integer; overload;
@@ -56,8 +58,10 @@ function XandY(out xFields, yFields: TIntegerArray; const oAscending: Boolean = 
 function PullX(const aReverse: Boolean = False): TIntegerArray; overload;
 function PullY(const aReverse: Boolean = False): TIntegerArray; overload;
 
+function Employal(const rAscending: Boolean = True): TIntegerArray; overload;
 function Employees(const rAscending: Boolean = True): TIntegerArray; overload;
 function Employers(const rAscending: Boolean = True): TIntegerArray; overload;
+function Employerz(const rAscending: Boolean = True): TIntegerArray; overload;
 {$ENDIF}
 
 {$IFDEF IMPLEMENTATION}
@@ -391,6 +395,97 @@ begin
 end;
 
 {==============================================================================]
+  <Axez>
+  @action: Splits a point array into separate X and Y coordinate arrays and
+           returns the number of elements copied.
+  @note: Uses raw pointers (PPoint, PInteger) to iterate and write into
+         pre-sized X and Y arrays without per-element index range checks,
+         returning 0 when Self is empty.
+[==============================================================================}
+function TPointArrayHelper.Axez(var X, Y: TIntegerArray): Integer; overload;
+var
+  s: PPoint;
+  h, v: PInteger;
+  i: Integer;
+begin
+  Result := X.SetSize(Y.SetSize(Self.Length));
+  if (Result = 0) then
+    Exit;
+  s := @Self[0];
+  h := @X[0];
+  v := @Y[0];
+  for i := 1 to Result do
+  begin
+    h^ := s^.X;
+    v^ := s^.Y;
+    Inc(s);
+    Inc(h);
+    Inc(v);
+  end;
+end;
+
+{==============================================================================]
+  <Axify>
+  @action: Splits a point array into separate X and Y coordinate arrays and
+           returns the number of elements copied.
+  @note: Uses 2x loop unrolling with standard array indexing and handles any
+         trailing odd element after the loop, returning 0 when Self is empty.
+[==============================================================================}
+function TPointArrayHelper.Axify(var X, Y: TIntegerArray): Integer; overload;
+var
+  i, r: Integer;
+begin
+  Result := X.SetSize(Y.SetSize(Self.Length));
+  r := (Result - (Result mod 2));
+  i := -2;
+  while (i.Increment(2) < r) do
+  begin
+    X[i] := Self[i].X;
+    Y[i] := Self[i].Y;
+    X[i + 1] := Self[i + 1].X;
+    Y[i + 1] := Self[i + 1].Y;
+  end;
+  if (i < Result) then
+  begin
+    X[i] := Self[i].X;
+    Y[i] := Self[i].Y;
+  end;
+end;
+
+{==============================================================================]
+  <Axys>
+  @action: Extracts X and Y coordinates from the point array into separate
+           integer arrays in a single pass and returns the element count.
+  @note: Resizes xFields and yFields to match the point array length
+         (returning 0 and empty arrays if the source array is empty).
+         Uses pointer arithmetic for single-pass extraction without
+         repeated bounds checks.
+[==============================================================================}
+function TPointArrayHelper.Axys(out xFields, yFields: TIntegerArray): Integer; overload;
+var
+  n, i: Integer;
+  p: PPoint;
+  x, y: PInteger;
+begin
+  Result := Self.Length;
+  SetLength(xFields, Result);
+  SetLength(yFields, Result);
+  if (Result = 0) then
+    Exit;
+  p := @Self[0];
+  x := @xFields[0];
+  y := @yFields[0];
+  for i := 0 to (Result - 1) do
+  begin
+    x^ := p^.X;
+    y^ := p^.Y;
+    Inc(p);
+    Inc(x);
+    Inc(y);
+  end;
+end;
+
+{==============================================================================]
   <GetX>
   @action: Returns the unique X values in order of first appearance.
   @note: Counting-array flags over the X range: O(n + rangeX) time and memory.
@@ -500,39 +595,6 @@ begin
       Result.Y1 := sY[i]
     else if (sY[i] > Result.Y2) then
       Result.Y2 := sY[i];
-  end;
-end;
-
-{==============================================================================]
-  <Axys>
-  @action: Extracts X and Y coordinates from the point array into separate
-           integer arrays in a single pass and returns the element count.
-  @note: Resizes xFields and yFields to match the point array length
-         (returning 0 and empty arrays if the source array is empty).
-         Uses pointer arithmetic for single-pass extraction without
-         repeated bounds checks.
-[==============================================================================}
-function TPointArrayHelper.Axys(out xFields, yFields: TIntegerArray): Integer; overload;
-var
-  n, i: Integer;
-  p: PPoint;
-  x, y: PInteger;
-begin
-  Result := Self.Length;
-  SetLength(xFields, Result);
-  SetLength(yFields, Result);
-  if (Result = 0) then
-    Exit;
-  p := @Self[0];
-  x := @xFields[0];
-  y := @yFields[0];
-  for i := 0 to (Result - 1) do
-  begin
-    x^ := p^.X;
-    y^ := p^.Y;
-    Inc(p);
-    Inc(x);
-    Inc(y);
   end;
 end;
 
@@ -1430,6 +1492,61 @@ begin
 end;
 
 {==============================================================================]
+  <Employal>
+  @action: Extracts all unique X and Y coordinate values from a point array and
+           returns them sorted in ascending or descending order.
+  @note: Splits points into separate X and Y arrays, sorts each with QuickSort,
+         and two-pointer merges them while deduplicating on the fly—O(n log n)
+         time and O(n) memory, making it safer than Employerz when coordinate
+         ranges are huge.
+[==============================================================================}
+function TPointArrayHelper.Employal(const rAscending: Boolean = True): TIntegerArray; overload;
+var
+  x, y: TIntegerArray;
+  i, j, c, s, r: Integer;
+begin
+  Result := [];
+  s := Self.Length;
+  if (s = 0) then
+    Exit;
+  Self.Axes(x, y);
+  for i := 0 to (s - 1) do
+  begin
+    x[i] := Self[i].X;
+    y[i] := Self[i].Y;
+  end;
+  x.QuickSort(rAscending);
+  y.QuickSort(rAscending);
+  SetLength(Result, (s * 2));
+  c := 0;
+  i := 0;
+  j := 0;
+  case rAscending of
+    True:
+    while ((i < s) or (j < s)) do
+    begin
+      if (j >= s) or ((i < s) and (x[i] <= y[j])) then
+        r := x[i.Increase]
+      else
+        r := y[j.Increase];
+      if ((c = 0) or (Result[c - 1] <> r)) then
+        Result[c.Increase] := r;
+    end;
+    False:
+    while ((i < s) or (j < s)) do
+    begin
+      if (j >= s) or ((i < s) and (x[i] >= y[j])) then
+        r := x[i.Increase]
+      else
+        r := y[j.Increase];
+      if ((c = 0) or (Result[c - 1] <> r)) then
+        Result[c.Increase] := r;
+    end;
+  end;
+  SetLength(Result, c);
+end;
+
+{==============================================================================]
   <Employees>
   @action: Flattens all X and Y coordinates from the point array into a sorted, deduplicated integer array.
   @note: Calls Integerify first; returns immediately if length is less than 2, otherwise sorts via QuickSort(rAscending) and deduplicates via Compress.
@@ -1458,5 +1575,55 @@ begin
     Result.BinarySupply(Self[i].X, rAscending);
     Result.BinarySupply(Self[i].Y, rAscending);
   end;
+end;
+
+{==============================================================================]
+  <Employerz>
+  @action: Extracts all unique X and Y coordinate values from a point array and
+           returns them sorted in ascending or descending order.
+  @note: Uses a boolean lookup array (counting-sort style) spanning [min(X,Y)..max(X,Y)],
+         which deduplicates and sorts in O(n + range) time but uses O(range)
+         memory—watch out for large coordinate spreads.
+[==============================================================================}
+function TPointArrayHelper.Employerz(const rAscending: Boolean = True): TIntegerArray; overload;
+var
+  i, c, l, h: Integer;
+  s: TBooleanArray;
+begin
+  Result := [];
+  if (Self.Length = 0) then
+    Exit;
+  l := Self[0].X;
+  h := l;
+  for i := 0 to High(Self) do
+  begin
+    if (Self[i].X < l) then
+      l := Self[i].X
+    else if (Self[i].X > h) then
+      h := Self[i].X;
+    if (Self[i].Y < l) then
+      l := Self[i].Y
+    else if (Self[i].Y > h) then
+      h := Self[i].Y;
+  end;
+  SetLength(s, ((h - l) + 1));
+  for i := 0 to High(Self) do
+  begin
+    s[Self[i].X - l] := True;
+    s[Self[i].Y - l] := True;
+  end;
+  SetLength(Result, ((h - l) + 1));
+  c := 0;
+  case rAscending of
+    True:
+    for i := 0 to (h - l) do
+      if s[i] then
+        Result[c.Increase] := (i + l);
+    False:
+    for i := (h - l) downto 0 do
+      if s[i] then
+        Result[c.Increase] := (i + l);
+  end;
+  SetLength(Result, c);
 end;
 {$ENDIF}
