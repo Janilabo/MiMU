@@ -2,6 +2,7 @@
 
 {$I @TPointArray/BinaryOps/Extraction.inc}
 {$I @TPointArray/BinaryOps/Grouping.inc}
+{$I @TPointArray/BinaryOps/Membership.inc}
 {$I @TPointArray/BinaryOps/Scanning.inc}
 {$I @TPointArray/BinaryOps/Search.inc}
 {$I @TPointArray/BinaryOps/Selection.inc}

@@ -1,5 +1,6 @@
 {$IFDEF HELPERS}
 function Edge(const scan8W: Boolean = False): TPointArray; overload;
+function Edqe(const scan8W: Boolean = False): TPointArray; overload;
 {$ENDIF}
 
 {$IFDEF IMPLEMENTATION}
@@ -43,5 +44,42 @@ begin
     SetLength(m, 0);
   end else
     Result := Self.Copy;
+end;
+
+{==============================================================================]
+  <Edqe>
+  @action: Extracts boundary/edge points from a point array by keeping points
+           that have at least one missing neighbor under 4-way or 8-way
+           adjacency using binary search membership checks.
+  @note: Assumes `Self` is already sorted in scanline order (Y then X) for
+         `BinaryContains`; returns a copy of `Self` when `Self.Length <= 4`,
+         and runs in O(n * k * log n) time (k = 4 or 8) with O(n) output
+         allocation before trimming.
+[==============================================================================}
+function TPointArrayHelper.Edqe(const scan8W: Boolean = False): TPointArray; overload;
+var
+  i, d, s, r: Integer;
+  e: Boolean;
+const
+  DX: array[0..7] of Integer = (-1, 1, 0, 0, -1, 1, -1, 1);
+  DY: array[0..7] of Integer = (0, 0, -1, 1, -1, -1, 1, 1);
+begin
+  if (Self.Length <= 4) then
+    Exit(Self.Copy);
+  s := (4 + (4 * Ord(scan8W)));
+  r := 0;
+  for i := 0 to Result.Alloc(Self.Length) do
+  begin
+    e := False;
+    for d := 0 to (s - 1) do
+      if not Self.BinaryContains((Self[i].X + DX[d]), (Self[i].Y + DY[d])) then
+      begin
+        e := True;
+        Break;
+      end;
+    if e then
+      Result[r.Increase] := Self[i];
+  end;
+  SetLength(Result, r);
 end;
 {$ENDIF}

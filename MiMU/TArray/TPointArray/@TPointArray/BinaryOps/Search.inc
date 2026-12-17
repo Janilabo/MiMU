@@ -1,6 +1,7 @@
 {$IFDEF HELPERS}
 function BinaryFinder(const item: TPoint): Integer; overload;
 function BinaryFind(const area: TBox): Integer; overload;
+function BinaryIndex(const cX, cY: Integer): Integer; overload;
 function BinaryGallop(const item: TPoint; const hint: Integer = 0): Integer; overload;
 function BinarySearch(const area: TBox): Integer; overload;
 {$ENDIF}
@@ -141,7 +142,34 @@ begin
       h := m;
   end;
   Result := l;
-end; 
+end;
+
+{==============================================================================]
+  <BinaryIndex>
+  @action: Searches a sorted point array for coordinates (cX, cY) using binary
+           search and returns its zero-based index, or -1 if not found.
+  @note: Assumes `Self` is sorted lexicographically by (Y, X) (primary key
+         Y, tie-breaker X); runs in O(log n) time and O(1) memory, and
+         returns -1 on empty arrays or misses.
+[==============================================================================}
+function TPointArrayHelper.BinaryIndex(const cX, cY: Integer): Integer; overload;
+var
+  l, h, m: Integer;
+begin
+  l := 0;
+  h := High(Self);
+  while (l <= h) do
+  begin
+    m := ((l + h) shr 1);
+    if ((Self[m].Y < cY) or ((Self[m].Y = cY) and (Self[m].X < cX))) then
+      l := (m + 1)
+    else if ((Self[m].Y = cY) and (Self[m].X = cX)) then
+      Exit(m)
+    else
+      h := (m - 1);
+  end;
+  Result := -1;
+end;
 
 {==============================================================================]
   <BinarySearch>
