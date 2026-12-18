@@ -18,7 +18,7 @@ function DBSCAN(const xRadius, yRadius: Integer; const minPts: Integer): T2DPoin
 [==============================================================================}
 function TPointArrayHelper.DBSCAN(const radius: Double; const minPts: Integer; const distFunc: TDistance): T2DPointArray; overload;
 const
-  NOISE = -1;
+  NOISED = -1;
   UNVISITED = 0;
 var
   c, i, s: Integer;
@@ -41,7 +41,7 @@ var
     r := RegionQuery(index);
     if (r.Size < minPts) then
     begin
-      l[index] := NOISE;
+      l[index] := NOISED;
       Exit;
     end;
     for i := 0 to High(r) do
@@ -52,7 +52,7 @@ var
       n := RegionQuery(r[i]);
       if (n.Size >= minPts) then
       for j := 0 to High(n) do
-        if l[n[j]] in [UNVISITED, NOISE] then
+        if l[n[j]] in [UNVISITED, NOISED] then
         begin
           if (l[n[j]] = UNVISITED) then
             r.Supply(n[j]);
@@ -76,7 +76,7 @@ begin
     if (l[i] <> UNVISITED) then
       Continue;
     ExpandCluster(i);
-    if (l[i] <> NOISE) then
+    if (l[i] <> NOISED) then
       Inc(c);
   end;
   SetLength(Result, c);
@@ -104,7 +104,7 @@ end;
 [==============================================================================}
 function TPointArrayHelper.DBSCAN(const xRadius, yRadius: Integer; const minPts: Integer): T2DPointArray; overload;
 const
-  NOISE = -1;
+  NOISED = -1;
   UNVISITED = 0;
 var
   c, i, s: Integer;
@@ -126,7 +126,7 @@ var
     r := RegionQuery(index);
     if (r.Size < minPts) then
     begin
-      l[index] := NOISE;
+      l[index] := NOISED;
       Exit;
     end;
     for i := 0 to High(r) do
@@ -137,7 +137,7 @@ var
       n := RegionQuery(r[i]);
       if (n.Size >= minPts) then
       for j := 0 to High(n) do
-        if l[n[j]] in [UNVISITED, NOISE] then
+        if l[n[j]] in [UNVISITED, NOISED] then
         begin
           if (l[n[j]] = UNVISITED) then
             r.Supply(n[j]);
@@ -160,7 +160,7 @@ begin
     if (l[i] <> UNVISITED) then
       Continue;
     ExpandCluster(i);
-    if (l[i] <> NOISE) then
+    if (l[i] <> NOISED) then
       Inc(c);
   end;
   SetLength(Result, c);

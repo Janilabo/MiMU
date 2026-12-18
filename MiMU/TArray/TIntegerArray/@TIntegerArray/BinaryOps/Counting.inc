@@ -1,6 +1,7 @@
 {$IFDEF HELPERS}
 function BinaryAmount(const x: TRange; const aAscending: Boolean = True): Integer; overload;
 function BinaryCount(const x: TRange; const aAscending: Boolean = True): Integer; overload;
+function BinaryCountage(const x: TRange; const aAscending: Boolean = True): Integer; overload;
 function BinaryCounted(const x: TRange; const oAscending: Boolean = True): Integer; overload;
 function BinaryCountFor(const x: TRange; const oAscending: Boolean = True): Integer; overload;
 function BinaryCountOf(const x: TRange; const oAscending: Boolean = True): Integer; overload;
@@ -9,6 +10,12 @@ function BinaryTally(const x: TRange; const oAscending: Boolean = True): Integer
 {$ENDIF}
 
 {$IFDEF IMPLEMENTATION}
+{==============================================================================]
+  <BinaryAmount>
+  @action: Returns the count of elements in a sorted integer array that fall within the given range using binary search.
+  @note: Normalizes range x and performs two binary searches (first match and last match) to compute the inclusive index span (l - f + 1).
+         Supports both ascending (default) and descending sorted arrays; returns 0 if empty or no elements fall in range.
+[==============================================================================}
 function TIntegerArrayHelper.BinaryAmount(const x: TRange; const aAscending: Boolean = True): Integer; overload;
 var
   r, s: TRange;
@@ -59,6 +66,12 @@ begin
   Result := ((l - f) + 1);
 end;
 
+{==============================================================================]
+  <BinaryCount>
+  @action: Returns the count of elements in a sorted integer array that fall within the given range using leftmost and rightmost binary search helpers.
+  @note: Normalizes range x and delegates boundary lookups to BinaryLeftmost and BinaryRightmost,
+         returning ((rightmost - leftmost) + 1) when found or 0 if empty or absent. Supports ascending (default) and descending sorted arrays.
+[==============================================================================}
 function TIntegerArrayHelper.BinaryCount(const x: TRange; const aAscending: Boolean = True): Integer; overload;
 var
   r: TRange;
@@ -71,6 +84,22 @@ begin
     Result := ((Self.BinaryRightmost(r, aAscending) - Result) + 1)
   else
     Result := 0;
+end;
+
+{==============================================================================]
+  <BinaryCountage>
+  @action: Returns how many elements have values within x.start..x.stop.
+  @note: Works with sorted arrays (ascending or descending). Returns 0 when
+         the array is empty or no element falls in the interval.
+[==============================================================================}
+function TIntegerArrayHelper.BinaryCountage(const x: TRange; const aAscending: Boolean = True): Integer; overload;
+var
+  r: TRange;
+begin
+  r := Self.BinaryRange(x, aAscending);
+  if (r.Employs(-1) or (r.start > r.stop)) then
+    Exit(0);
+  Result := ((r.stop - r.start) + 1);
 end;
 
 {==============================================================================]

@@ -43,6 +43,12 @@ function XLesser(const target: Integer; var remainder: TPointArray; const inclus
 function XGreater(const target: Integer; var remainder: TPointArray; const inclusive: Boolean = False): TPointArray; overload;
 function YLesser(const target: Integer; var remainder: TPointArray; const inclusive: Boolean = False): TPointArray; overload;
 function YGreater(const target: Integer; var remainder: TPointArray; const inclusive: Boolean = False): TPointArray; overload;
+
+function Interior(const scan8W: Boolean = False): TPointArray; overload;
+function Internal(const scan8W: Boolean = False): TPointArray; overload;
+
+function Noise(const scan8W: Boolean = True): TPointArray; overload;
+function Noize(const scan8W: Boolean = True): TPointArray; overload;
 {$ENDIF}
 
 {$IFDEF IMPLEMENTATION}
@@ -656,5 +662,169 @@ begin
   end;
   Result.Fize(a);
   remainder.Fize(b);
+end;
+
+{==============================================================================]
+  <Interior>
+  @action: Returns non-edge (interior) points from a point array whose required 4-way or 8-way neighbors are all present.
+  @note: Maps points onto a bounding-box boolean grid (T2DBooleanArray) via Self.Bounds(w, h),
+         skips points touching the grid border and any array with fewer than 5 points or bounding box width/height less than 3,
+		 and keeps points with all 4 orthogonal neighbors present (plus all 4 diagonal neighbors when scan8W is True). scan8W defaults to False.
+[==============================================================================}
+function TPointArrayHelper.Interior(const scan8W: Boolean = False): TPointArray; overload;
+var
+  b: TBox;
+  w, h, i, x, y, l: Integer;
+  g: T2DBooleanArray;
+  c: Boolean;
+begin
+  if (Self.Length < 5) then
+    Exit([]);
+  b := Self.Bounds(w, h);
+  if ((w < 3) or (h < 3)) then
+    Exit([]);
+  SetLength(g, w, h);
+  for i := 0 to High(Self) do
+    g[Self[i].X - b.X1][Self[i].Y - b.Y1] := True;
+  l := 0;
+  for i := 0 to Result.Alloc(Self.Length) do
+  begin
+    x := (Self[i].X - b.X1);
+    y := (Self[i].Y - b.Y1);
+    if ((x <= 0) or (x >= (w - 1)) or (y <= 0) or (y >= (h - 1))) then
+      Continue;
+    c := (g[x - 1][y] and g[x + 1][y] and g[x][y - 1] and g[x][y + 1]);
+    if (c and scan8W) then
+      c := (g[x - 1][y - 1] and g[x + 1][y - 1] and g[x - 1][y + 1] and g[x + 1][y + 1]);
+    if c then
+      Result[l.Increase] := Self[i];
+  end;
+  SetLength(Result, l);
+end;
+
+{==============================================================================]
+  <Internal>
+  @action: Returns interior (non-edge) points from a point array whose required 4-way or 8-way neighbors are all present.
+  @note: Groups points via XTo2D, skips arrays with fewer than 5 points or fewer than 3 X-columns,
+         checks same-column vertical neighbors (Y - 1 and Y + 1) directly,
+		 and uses BinaryCountOf over [y - d .. y + d] (where d = Ord(scan8W) and n = 2*d + 1) on adjacent X - 1 and X + 1 columns
+		 when both exist at exact step 1. scan8W defaults to False.
+[==============================================================================}
+function TPointArrayHelper.Internal(const scan8W: Boolean = False): TPointArray; overload;
+var
+  h, z: T2DIntegerArray;
+  v: TIntegerArray;
+  r, j, l, d, n: Integer;
+  i: Boolean;
+begin
+  if (Self.Length < 5) then
+    Exit([]);
+  h := Self.XTo2D(v, z);
+  if (h.Length < 3) then
+    Exit([]);
+  d := Ord(scan8W);
+  n := ((2 * d) + 1);
+  SetLength(Result, Self.Length);
+  l := 0;
+  for r := 1 to (High(h) - 1) do
+    if not ((v[r - 1] <> (v[r] - 1)) or (v[r + 1] <> (v[r] + 1))) then
+    for j := 1 to (High(h[r]) - 1) do
+    begin
+      i := ((h[r][j - 1] = (h[r][j] - 1)) and (h[r][j + 1] = (h[r][j] + 1)));
+      if i then
+        i := (h[r - 1].BinaryCountOf(TRange.Construct((h[r][j] - d), (h[r][j] + d))) >= n);
+      if i then
+        i := (h[r + 1].BinaryCountOf(TRange.Construct((h[r][j] - d), (h[r][j] + d))) >= n);
+      if i then
+        Result[l.Increase] := Self[z[r][j]];
+    end;
+  SetLength(Result, l);
+end;
+
+{==============================================================================]
+  <Noise>
+  @action: Returns isolated (noise) points from a point array that have no neighboring points in an 8-way or 4-way neighborhood.
+  @note: Maps points onto a bounding-box boolean grid (T2DBooleanArray) via Self.Bounds(w, h) and keeps points with zero adjacent neighbors present.
+         scan8W defaults to True (checks all 8 surrounding positions including diagonals; False checks only the 4 orthogonal neighbors).
+		 Returns empty if Self is empty, or a copy if Self has length 1.
+[==============================================================================}
+function TPointArrayHelper.Noise(const scan8W: Boolean = True): TPointArray; overload;
+var
+  b: TBox;
+  w, h, i, x, y, l: Integer;
+  g: T2DBooleanArray;
+  n: Boolean;
+begin
+  if (Self.Length = 0) then
+    Exit;
+  if (Self.Length = 1) then
+    Exit(Self.Copy);
+  b := Self.Bounds(w, h);
+  SetLength(g, w, h);
+  for i := 0 to High(Self) do
+    g[Self[i].X - b.X1][Self[i].Y - b.Y1] := True;
+  l := 0;
+  for i := 0 to Result.Alloc(Self.Length) do
+  begin
+    x := (Self[i].X - b.X1);
+    y := (Self[i].Y - b.Y1);
+    n := False;
+    if ((x > 0) and g[x - 1][y]) then
+      n := True;
+    if ((not n) and (x < (w - 1)) and g[x + 1][y]) then
+      n := True;
+    if ((not n) and (y > 0) and g[x][y - 1]) then
+      n := True;
+    if ((not n) and (y < (h - 1)) and g[x][y + 1]) then
+      n := True;
+    if ((not n) and scan8W) then
+    begin
+      if ((x > 0) and (y > 0) and g[x - 1][y - 1]) then
+        n := True;
+      if ((not n) and (x < (w - 1)) and (y > 0) and g[x + 1][y - 1]) then
+        n := True;
+      if ((not n) and (x > 0) and (y < (h - 1)) and g[x - 1][y + 1]) then
+        n := True;
+      if ((not n) and (x < (w - 1)) and (y < (h - 1)) and g[x + 1][y + 1]) then
+        n := True;
+    end;
+    if not n then
+      Result[l.Increase] := Self[i];
+  end;
+  SetLength(Result, l);
+end;
+
+{==============================================================================]
+  <Noize>
+  @action: Returns isolated (noise) points from a point array that have no neighboring points in an 8-way or 4-way neighborhood.
+  @note: Groups points via XTo2D and checks vertical neighbors in the same column directly, then uses BinaryCountOf over [y - d .. y + d] (where d = Ord(scan8W),
+         i.e., 1 for 8-way or 0 for 4-way) on adjacent X-1 and X+1 columns when present. scan8W defaults to True;
+		 Returns a copy when Self.Length is less than 2 (empty or single point).
+[==============================================================================}
+function TPointArrayHelper.Noize(const scan8W: Boolean = True): TPointArray; overload;
+var
+  h, z: T2DIntegerArray;
+  v: TIntegerArray;
+  j, r, k, d: Integer;
+  n: Boolean;
+begin
+  if (Self.Length < 2) then
+    Exit(Self.Copy);
+  h := Self.XTo2D(v, z);
+  d := Ord(scan8W);
+  SetLength(Result, Self.Length);
+  k := 0;
+  for r := 0 to High(h) do
+    for j := 0 to High(h[r]) do
+    begin
+      n := (((j > 0) and (h[r][j - 1] = (h[r][j] - 1))) or ((j < High(h[r])) and (h[r][j + 1] = (h[r][j] + 1))));
+      if ((not n) and (r > 0) and (v[r - 1] = (v[r] - 1))) then
+        n := (h[r - 1].BinaryCountOf(TRange.Construct((h[r][j] - d), (h[r][j] + d))) > 0);
+      if ((not n) and (r < High(h)) and (v[r + 1] = (v[r] + 1))) then
+        n := (h[r + 1].BinaryCountOf(TRange.Construct((h[r][j] - d), (h[r][j] + d))) > 0);
+      if not n then
+        Result[k.Increase] := Self[z[r][j]];
+    end;
+  SetLength(Result, k);
 end;
 {$ENDIF}
