@@ -16,6 +16,9 @@ function Interna(const scan8W: Boolean = False): TIntegerArray; overload;
 
 function Noisy(const scan8W: Boolean = True): TIntegerArray; overload;
 function Noizy(const scan8W: Boolean = True): TIntegerArray; overload;
+
+function Isomeral: TIntegerArray; overload;
+function Anisomeral: TIntegerArray; overload;
 {$ENDIF}
 
 {$IFDEF IMPLEMENTATION}
@@ -349,5 +352,37 @@ begin
         Result[k.Increase] := z[r][j];
     end;
   SetLength(Result, k);
+end;
+
+{==============================================================================]
+  <Isomeral>
+  @action: Returns the indices of all points where X = Y.
+  @note: Index-returning overload for the y = x diagonal; complement of Anisomeral.
+[==============================================================================}
+function TPointArrayHelper.Isomeral: TIntegerArray; overload;
+var
+  r, i: Integer;
+begin
+  r := 0;
+  for i := 0 to Result.Alloc(Self.Length) do
+    if (Self[i].X = Self[i].Y) then
+      Result[r.Increase] := i;
+  SetLength(Result, r);
+end;
+
+{==============================================================================]
+  <Anisomeral>
+  @action: Returns the indices of all points where X <> Y.
+  @note: Index-returning overload for points off y = x; complement of Isomeral.
+[==============================================================================}
+function TPointArrayHelper.Anisomeral: TIntegerArray; overload;
+var
+  r, i: Integer;
+begin
+  r := 0;
+  for i := 0 to Result.Alloc(Self.Length) do
+    if (Self[i].X <> Self[i].Y) then
+      Result[r.Increase] := i;
+  SetLength(Result, r);
 end;
 {$ENDIF}

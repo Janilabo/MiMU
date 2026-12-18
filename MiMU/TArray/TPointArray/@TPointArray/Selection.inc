@@ -49,6 +49,9 @@ function Internal(const scan8W: Boolean = False): TPointArray; overload;
 
 function Noise(const scan8W: Boolean = True): TPointArray; overload;
 function Noize(const scan8W: Boolean = True): TPointArray; overload;
+
+function Isomerous: TPointArray; overload;
+function Anisomerous: TPointArray; overload;
 {$ENDIF}
 
 {$IFDEF IMPLEMENTATION}
@@ -826,5 +829,39 @@ begin
         Result[k.Increase] := Self[z[r][j]];
     end;
   SetLength(Result, k);
+end;
+
+{==============================================================================]
+  <Isomerous>
+  @action: Returns a filtered copy containing only points where X = Y.
+  @note: Greek-inspired naming for equal X and Y coordinates (diagonal y = x);
+         complement of Anisomerous.
+[==============================================================================}
+function TPointArrayHelper.Isomerous: TPointArray; overload;
+var
+  r, i: Integer;
+begin
+  r := 0;
+  for i := 0 to Result.Alloc(Self.Length) do
+    if (Self[i].X = Self[i].Y) then
+      Result[r.Increase] := Self[i];
+  SetLength(Result, r);
+end;
+
+{==============================================================================]
+  <Anisomerous>
+  @action: Returns a filtered copy containing only points where X <> Y.
+  @note: Greek-inspired naming for unequal X and Y coordinates (off y = x);
+         complement of Isomerous.
+[==============================================================================}
+function TPointArrayHelper.Anisomerous: TPointArray; overload;
+var
+  r, i: Integer;
+begin
+  r := 0;
+  for i := 0 to Result.Alloc(Self.Length) do
+    if (Self[i].X <> Self[i].Y) then
+      Result[r.Increase] := Self[i];
+  SetLength(Result, r);
 end;
 {$ENDIF}
