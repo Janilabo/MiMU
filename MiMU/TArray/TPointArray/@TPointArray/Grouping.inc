@@ -1,15 +1,50 @@
 {$IFDEF HELPERS}
+function XGroup(const rAscending: Boolean = True): T2DPointArray; overload;
 function XGrouped: T2DPointArray; overload;
 function XGroupify(const oAscending: Boolean = True): T2DPointArray; overload;
 function XGrouping: T2DPointArray; overload;
 function XGroups(const oAscending: Boolean = True): T2DPointArray; overload;
+function XGroupz(const rAscending: Boolean = True): T2DPointArray; overload;
+function XGroupage(const rAscending: Boolean = True): T2DPointArray; overload;
+
+function YGroup(const rAscending: Boolean = True): T2DPointArray; overload;
 function YGrouped: T2DPointArray; overload;
 function YGroupify(const oAscending: Boolean = True): T2DPointArray; overload;
 function YGrouping: T2DPointArray; overload;
 function YGroups(const oAscending: Boolean = True): T2DPointArray; overload;
+function YGroupz(const rAscending: Boolean = True): T2DPointArray; overload;
+function YGroupage(const rAscending: Boolean = True): T2DPointArray; overload;
 {$ENDIF}
 
 {$IFDEF IMPLEMENTATION}
+{==============================================================================]
+  <XGroup>
+  @action: Groups points into sub-arrays by matching X coordinate.
+  @note: Returns [Self.Copy] when fewer than 2 points exist. Sorts via
+    QuickSortedByXY(rAscending), grows Result one group at a time, slices each
+    [h..i-1] run with System.Copy, and uses `r.Increase` for post-increment
+    indexing.
+[==============================================================================}
+function TPointArrayHelper.XGroup(const rAscending: Boolean = True): T2DPointArray; overload;
+var
+  i, h, l, r: Integer;
+  s: TPointArray;
+begin
+  l := Self.Length;
+  if (l < 2) then
+    Exit([Self.Copy]);
+  s := Self.QuickSortedByXY(rAscending);
+  r := 0;
+  h := 0;
+  for i := 1 to l do
+    if ((i = l) or (s[i].X <> s[h].X)) then
+    begin
+      SetLength(Result, (r + 1));
+      Result[r.Increase] := System.Copy(s, h, (i - h));
+      h := i;
+    end;
+end;
+
 {==============================================================================]
   <XGrouped>
   @action: Groups points sharing the same X (columns). Returns new T2DPointArray.
@@ -165,6 +200,102 @@ begin
 end;
 
 {==============================================================================]
+  <XGroupz>
+  @action: Groups points in the array into sub-arrays by matching X coordinate.
+  @note: Returns [Self.Copy] when fewer than 2 points exist. Sorts via
+    QuickSortedByXY(rAscending), pre-allocates buffers to avoid repeated
+    reallocations, trims unused capacity.
+[==============================================================================}
+function TPointArrayHelper.XGroupz(const rAscending: Boolean = True): T2DPointArray; overload;
+var
+  i, l, r, h: Integer;
+  s: TPointArray;
+begin
+  l := Self.Length;
+  if (l < 2) then
+    Exit([Self.Copy]);
+  s := Self.QuickSortedByXY(rAscending);
+  SetLength(Result, s.Length);
+  SetLength(Result[0], l);
+  Result[0][0] := s[0];
+  r := 0;
+  h := 0;
+  for i := 1 to High(s) do
+    if (s[i].X <> Result[r][0].X) then
+    begin
+      SetLength(Result[r], (h + 1));
+      h := 0;
+      SetLength(Result[r.Increment], (l - i));
+      Result[r][0] := s[i];
+    end else
+	  Result[r][h.Increment] := s[i];
+  SetLength(Result[r], (h + 1));
+  SetLength(Result, (r + 1));
+end;
+
+{==============================================================================]
+  <XGroupage>
+  @action: Groups points into sub-arrays by matching X coordinate.
+  @note: Returns [Self.Copy] when fewer than 2 points exist. Sorts via
+    QuickSortedByXY(rAscending), counts exact group transitions up front so
+    Result is allocated once, and slices each [h..i-1] run into Result[r].
+[==============================================================================}
+function TPointArrayHelper.XGroupage(const rAscending: Boolean = True): T2DPointArray; overload;
+var
+  i, k, l, r, h: Integer;
+  s: TPointArray;
+begin
+  l := Self.Length;
+  if (l < 2) then
+    Exit([Self.Copy]);
+  s := Self.QuickSortedByXY(rAscending);
+  r := 1;
+  for i := 1 to (l - 1) do
+    if (s[i].X <> s[i - 1].X) then
+      Inc(r);
+  SetLength(Result, r);
+  r := 0;
+  h := 0;
+  for i := 1 to l do
+    if ((i = l) or (s[i].X <> s[h].X)) then
+    begin
+      SetLength(Result[r], (i - h));
+      for k := h to (i - 1) do
+        Result[r][k - h] := s[k];
+      Inc(r);
+      h := i;
+    end;
+end;
+
+{==============================================================================]
+  <YGroup>
+  @action: Groups points into sub-arrays by matching Y coordinate.
+  @note: Returns [Self.Copy] when fewer than 2 points exist. Sorts via
+    QuickSortedByYX(rAscending), grows Result one group at a time, slices each
+    [h..i-1] run with System.Copy, and uses `r.Increase` for post-increment
+    indexing.
+[==============================================================================}
+function TPointArrayHelper.YGroup(const rAscending: Boolean = True): T2DPointArray; overload;
+var
+  i, h, l, r: Integer;
+  s: TPointArray;
+begin
+  l := Self.Length;
+  if (l < 2) then
+    Exit([Self.Copy]);
+  s := Self.QuickSortedByYX(rAscending);
+  r := 0;
+  h := 0;
+  for i := 1 to l do
+    if ((i = l) or (s[i].Y <> s[h].Y)) then
+    begin
+      SetLength(Result, (r + 1));
+      Result[r.Increase] := System.Copy(s, h, (i - h));
+      h := i;
+    end;
+end;
+
+{==============================================================================]
   <YGrouped>
   @action: Groups points sharing the same Y (rows). Returns new T2DPointArray.
   @note: Non-mutating; Self is left untouched.
@@ -316,5 +447,73 @@ begin
     end else
       Result[g][p.Increase] := r[i];
   SetLength(Result[g], p);
+end;
+
+{==============================================================================]
+  <YGroupz>
+  @action: Groups points in the array into sub-arrays by matching Y coordinate.
+  @note: Returns [Self.Copy] when fewer than 2 points exist. Sorts via
+    QuickSortedByYX(rAscending), pre-allocates buffers to avoid repeated
+    reallocations, trims unused capacity.
+[==============================================================================}
+function TPointArrayHelper.YGroupz(const rAscending: Boolean = True): T2DPointArray; overload;
+var
+  i, l, r, h: Integer;
+  s: TPointArray;
+begin
+  l := Self.Length;
+  if (l < 2) then
+    Exit([Self.Copy]);
+  s := Self.QuickSortedByYX(rAscending);
+  SetLength(Result, s.Length);
+  SetLength(Result[0], l);
+  Result[0][0] := s[0];
+  r := 0;
+  h := 0;
+  for i := 1 to High(s) do
+    if (s[i].Y <> Result[r][0].Y) then
+    begin
+      SetLength(Result[r], (h + 1));
+      h := 0;
+      SetLength(Result[r.Increment], (l - i));
+      Result[r][0] := s[i];
+    end else
+	  Result[r][h.Increment] := s[i];
+  SetLength(Result[r], (h + 1));
+  SetLength(Result, (r + 1));
+end;
+
+{==============================================================================]
+  <YGroupage>
+  @action: Groups points into sub-arrays by matching Y coordinate.
+  @note: Returns [Self.Copy] when fewer than 2 points exist. Sorts via
+    QuickSortedByYX(rAscending), counts exact group transitions up front so
+    Result is allocated once, and slices each [h..i-1] run into Result[r].
+[==============================================================================}
+function TPointArrayHelper.YGroupage(const rAscending: Boolean = True): T2DPointArray; overload;
+var
+  i, k, l, r, h: Integer;
+  s: TPointArray;
+begin
+  l := Self.Length;
+  if (l < 2) then
+    Exit([Self.Copy]);
+  s := Self.QuickSortedByYX(rAscending);
+  r := 1;
+  for i := 1 to (l - 1) do
+    if (s[i].Y <> s[i - 1].Y) then
+      Inc(r);
+  SetLength(Result, r);
+  r := 0;
+  h := 0;
+  for i := 1 to l do
+    if ((i = l) or (s[i].Y <> s[h].Y)) then
+    begin
+      SetLength(Result[r], (i - h));
+      for k := h to (i - 1) do
+        Result[r][k - h] := s[k];
+      Inc(r);
+      h := i;
+    end;
 end;
 {$ENDIF}
