@@ -9,6 +9,8 @@
 {$I @T2DArray/Flattening.inc}
 {$I @T2DArray/Indexing.inc}
 {$I @T2DArray/Reversion.inc}
+{$I @T2DArray/Scan.inc}
+{$I @T2DArray/Selection.inc}
 {$I @T2DArray/Size.inc}
 {$I @T2DArray/Validation.inc}
 

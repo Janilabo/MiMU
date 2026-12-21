@@ -47,6 +47,8 @@ function ToIndexes: TIntegerArray; overload;
 function ToIndexes(const sIndex: Integer): TIntegerArray; overload;
 function ToIndices(const aAscending: Boolean = True): TIntegerArray; overload;
 function ToIndices(const sIndex: Integer; const aAscending: Boolean = True): TIntegerArray; overload;
+
+function Identa: T2DIntegerArray; overload;
 {$ENDIF}
 
 {$IFDEF IMPLEMENTATION}
@@ -897,5 +899,18 @@ end;
 function M2DArrayHelper.ToIndices(const sIndex: Integer; const aAscending: Boolean = True): TIntegerArray; overload;
 begin
   Result := Self[sIndex].ToIndices(aAscending);
+end;
+
+{==============================================================================]
+  <Identa>
+  @action: Extracts the IDs array from each row of the 2D array into a matching T2DIntegerArray.
+  @note: Allocates Result via Result.Alloc(Self.Length) and copies each element's .IDs directly without extra bounds or nil-element guards.
+[==============================================================================}
+function M2DArrayHelper.Identa: T2DIntegerArray; overload;
+var
+  i: Integer;
+begin
+  for i := 0 to Result.Alloc(Self.Length) do
+    Result[i] := Self[i].IDs;
 end;
 {$ENDIF}

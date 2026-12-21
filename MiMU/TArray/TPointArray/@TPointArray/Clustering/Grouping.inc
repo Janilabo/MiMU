@@ -1,4 +1,6 @@
 {$IFDEF HELPERS}
+function ATPA(const radius: Integer = 1): T2DPointArray; overload;
+
 function AdjFill(const scan8W: Boolean = True): T2DPointArray;
 function AFill(const scan8W: Boolean = True): T2DPointArray;
 function CFill(const scan8W: Boolean = True): T2DPointArray;
@@ -11,6 +13,53 @@ function NFill(const scan8W: Boolean = True): T2DPointArray;
 {$ENDIF}
 
 {$IFDEF IMPLEMENTATION}
+{==============================================================================]
+  <ATPA>
+  @action: Groups points in the array into an array of point arrays (T2DPointArray) by stamping Chebyshev neighborhoods of the given radius on a bounding-box grid.
+  @note: Uses a single-pass grid-stamp heuristic rather than full connected-components/union-find; results are order-dependent,
+         use square (Chebyshev) bounds of half-size `radius`, and may merge or split chains of nearby points unexpectedly.
+[==============================================================================}
+function TPointArrayHelper.ATPA(const radius: Integer = 1): T2DPointArray; overload;
+var
+  m: T2DIntegerArray;
+  g: TIntegerArray;
+  b, a: TBox;
+  i, x, y, w, h, r: Integer;
+begin
+  if (Self.Length < 2) then
+    Exit([Self.Copy]);
+  b := Self.Bounds(w, h);
+  SetLength(m, h, w);
+  i := High(Integer);
+  for y := 0 to (h - 1) do
+    for x := 0 to (w - 1) do
+      m[y][x] := i;
+  r := 0;
+  for i := 0 to High(Self) do
+    if (m[Self[i].Y - b.Y1][Self[i].X - b.X1] > i) then
+    begin
+      a := TBox.Construct(Max((Self[i].X - radius), b.X1), Max((Self[i].Y - radius), b.Y1), Min((Self[i].X + radius), b.X2), Min((Self[i].Y + radius), b.Y2));
+      for y := a.Y1 to a.Y2 do
+        for x := a.X1 to a.X2 do
+          m[y - b.Y1][x - b.X1] := Min(r, m[y - b.Y1][x - b.X1]);
+      Inc(r);
+    end;
+  if (r = 1) then
+    Exit([Self.Copy]);
+  for i := 0 to g.Alloc(r) do
+    g[i] := 0;
+  for i := 0 to High(Self) do
+    Inc(g[m[Self[i].Y - b.Y1][Self[i].X - b.X1]]);
+  SetLength(Result, r);
+  for i := 0 to High(g) do
+    SetLength(Result[i], g[i]);
+  for i := High(Self) downto 0 do
+  begin
+    r := m[Self[i].Y - b.Y1][Self[i].X - b.X1];
+    Result[r][g[r].Decrement] := Self[i];
+  end;
+end;
+
 {==============================================================================]
   <AdjFill>
   @action:
