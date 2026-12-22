@@ -47,9 +47,6 @@ function YGreater(const target: Integer; var remainder: TPointArray; const inclu
 function Interior(const scan8W: Boolean = False): TPointArray; overload;
 function Internal(const scan8W: Boolean = False): TPointArray; overload;
 
-function Noise(const scan8W: Boolean = True): TPointArray; overload;
-function Noize(const scan8W: Boolean = True): TPointArray; overload;
-
 function Isomerous: TPointArray; overload;
 function Anisomerous: TPointArray; overload;
 {$ENDIF}
@@ -742,93 +739,6 @@ begin
         Result[l.Increase] := Self[z[r][j]];
     end;
   SetLength(Result, l);
-end;
-
-{==============================================================================]
-  <Noise>
-  @action: Returns isolated (noise) points from a point array that have no neighboring points in an 8-way or 4-way neighborhood.
-  @note: Maps points onto a bounding-box boolean grid (T2DBooleanArray) via Self.Bounds(w, h) and keeps points with zero adjacent neighbors present.
-         scan8W defaults to True (checks all 8 surrounding positions including diagonals; False checks only the 4 orthogonal neighbors).
-		 Returns empty if Self is empty, or a copy if Self has length 1.
-[==============================================================================}
-function TPointArrayHelper.Noise(const scan8W: Boolean = True): TPointArray; overload;
-var
-  b: TBox;
-  w, h, i, x, y, l: Integer;
-  g: T2DBooleanArray;
-  n: Boolean;
-begin
-  if (Self.Length = 0) then
-    Exit;
-  if (Self.Length = 1) then
-    Exit(Self.Copy);
-  b := Self.Bounds(w, h);
-  SetLength(g, w, h);
-  for i := 0 to High(Self) do
-    g[Self[i].X - b.X1][Self[i].Y - b.Y1] := True;
-  l := 0;
-  for i := 0 to Result.Alloc(Self.Length) do
-  begin
-    x := (Self[i].X - b.X1);
-    y := (Self[i].Y - b.Y1);
-    n := False;
-    if ((x > 0) and g[x - 1][y]) then
-      n := True;
-    if ((not n) and (x < (w - 1)) and g[x + 1][y]) then
-      n := True;
-    if ((not n) and (y > 0) and g[x][y - 1]) then
-      n := True;
-    if ((not n) and (y < (h - 1)) and g[x][y + 1]) then
-      n := True;
-    if ((not n) and scan8W) then
-    begin
-      if ((x > 0) and (y > 0) and g[x - 1][y - 1]) then
-        n := True;
-      if ((not n) and (x < (w - 1)) and (y > 0) and g[x + 1][y - 1]) then
-        n := True;
-      if ((not n) and (x > 0) and (y < (h - 1)) and g[x - 1][y + 1]) then
-        n := True;
-      if ((not n) and (x < (w - 1)) and (y < (h - 1)) and g[x + 1][y + 1]) then
-        n := True;
-    end;
-    if not n then
-      Result[l.Increase] := Self[i];
-  end;
-  SetLength(Result, l);
-end;
-
-{==============================================================================]
-  <Noize>
-  @action: Returns isolated (noise) points from a point array that have no neighboring points in an 8-way or 4-way neighborhood.
-  @note: Groups points via XTo2D and checks vertical neighbors in the same column directly, then uses BinaryCountOf over [y - d .. y + d] (where d = Ord(scan8W),
-         i.e., 1 for 8-way or 0 for 4-way) on adjacent X-1 and X+1 columns when present. scan8W defaults to True;
-		 Returns a copy when Self.Length is less than 2 (empty or single point).
-[==============================================================================}
-function TPointArrayHelper.Noize(const scan8W: Boolean = True): TPointArray; overload;
-var
-  h, z: T2DIntegerArray;
-  v: TIntegerArray;
-  j, r, k, d: Integer;
-  n: Boolean;
-begin
-  if (Self.Length < 2) then
-    Exit(Self.Copy);
-  h := Self.XTo2D(v, z);
-  d := Ord(scan8W);
-  SetLength(Result, Self.Length);
-  k := 0;
-  for r := 0 to High(h) do
-    for j := 0 to High(h[r]) do
-    begin
-      n := (((j > 0) and (h[r][j - 1] = (h[r][j] - 1))) or ((j < High(h[r])) and (h[r][j + 1] = (h[r][j] + 1))));
-      if ((not n) and (r > 0) and (v[r - 1] = (v[r] - 1))) then
-        n := (h[r - 1].BinaryCountOf(TRange.Construct((h[r][j] - d), (h[r][j] + d))) > 0);
-      if ((not n) and (r < High(h)) and (v[r + 1] = (v[r] + 1))) then
-        n := (h[r + 1].BinaryCountOf(TRange.Construct((h[r][j] - d), (h[r][j] + d))) > 0);
-      if not n then
-        Result[k.Increase] := Self[z[r][j]];
-    end;
-  SetLength(Result, k);
 end;
 
 {==============================================================================]

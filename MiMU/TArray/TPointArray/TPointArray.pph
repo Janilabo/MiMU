@@ -33,6 +33,7 @@
 {$I @TPointArray/Proximity.inc}
 {$I @TPointArray/Scan.inc}
 {$I @TPointArray/Selection.inc}
+{$I @TPointArray/Solitude.inc}
 {$I @TPointArray/Sorting.inc}
 {$I @TPointArray/Transect.inc}
 {$I @TPointArray/Transformation.inc}

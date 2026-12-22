@@ -7,6 +7,9 @@ function Lade(const item: MType; const sSize: Integer = 0): Integer; overload;
 function Lade(const items: MArray; const sSize: Integer = 0): Integer; overload;
 function Plant(const source: MArray; const sAdjustment: Integer): Integer; overload;
 function Plant(const source: MArray): Integer; overload;
+
+function Prefit(const source: MArray): Integer; overload;
+function Suffit(const source: MArray): Integer; overload;
 {$ENDIF}
 
 {$IFDEF IMPLEMENTATION}
@@ -136,5 +139,36 @@ function MArrayHelper.Plant(const source: MArray): Integer; overload;
 begin
   for Result := 0 to (Self.SetSize(source.Length) - 1) do
     Self[Result] := source[Result];
+end;
+
+{==============================================================================]
+  <Prefit>
+  @action: Copies source into the start of Self in-place and returns the count.
+  @note: Unchecked for speed; caller must ensure Self.Length >= source.Length
+         and Self is already allocated. Does not resize Self.
+[==============================================================================}
+function MArrayHelper.Prefit(const source: MArray): Integer; overload;
+var
+  i: Integer;
+begin
+  Result := source.Length;
+  for i := 0 to (Result - 1) do
+    Self[i] := source[i];
+end;
+
+{==============================================================================]
+  <Suffit>
+  @action: Copies source into the end of Self in-place and returns the count.
+  @note: Unchecked for speed; caller must ensure Self.Length >= source.Length
+         and Self is already allocated. Does not resize Self.
+[==============================================================================}
+function MArrayHelper.Suffit(const source: MArray): Integer; overload;
+var
+  i, s: Integer;
+begin
+  s := Self.Length;
+  Result := source.Length;
+  for i := 1 to Result do
+    Self[s - i] := source[Result - i];
 end;
 {$ENDIF}

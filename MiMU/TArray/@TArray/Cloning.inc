@@ -17,10 +17,12 @@ function Ditto: MArray; overload;
 function Dupe: MArray; overload;
 function Fork: MArray; overload;
 function Fork(out sClone: MArray): MArray; overload;
+function Fresh: MArray; overload;
 function Imago: MArray; overload;
 function Imprint: MArray; overload;
 function Proversion: MArray; overload;
 function Selfie: MArray; overload;
+function Selfied: MArray; overload;
 function Twinned: MArray; overload;
 {$ENDIF}
 
@@ -361,6 +363,18 @@ begin
 end;
 
 {==============================================================================]
+  <Fresh>
+  @action: Returns a detached copy of Self by planting all elements of Self
+           into Result.
+  @note: Delegates to Result.Plant(Self); avoids allocating an index array or
+         using indirect indexing, unlike Get(Self.IDs).
+[==============================================================================}
+function MArrayHelper.Fresh: MArray; overload;
+begin
+  Result.Plant(Self);
+end;
+
+{==============================================================================]
   <Imago>
   @action: Returns a shallow copy of the original array, preserving element order.
   @note: Implements the copy using a `label` and `goto` to iterate backwards from 
@@ -421,6 +435,17 @@ var
 begin
   for i := 0 to Result.Alloc(Self.Length) do
     Result[i] := Self[i];
+end;
+
+{==============================================================================]
+  <Selfied>
+  @action: Returns a copy of Self by gathering all elements at Self.IDs.
+  @note: Delegates to Self.Get(Self.IDs); creates an extra index array and uses
+         indirect indexing, so it is slower than System.Copy or Move for large arrays.
+[==============================================================================}
+function MArrayHelper.Selfied: MArray; overload;
+begin
+  Result := Self.Get(Self.IDs);
 end;
 
 {==============================================================================]

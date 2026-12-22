@@ -1,8 +1,10 @@
 {$IFDEF HELPERS}
+function Diversify(const dAscending: Boolean = True): MArray; overload;
 function Diversified: MArray; overload;
 function DiversifiedEx(const dAscending: Boolean = True): MArray; overload;
 function Purified(const dAscending: Boolean = True): MArray; overload;
 function Purify(const dAscending: Boolean = True): Integer; overload;
+function Selfique(const dAscending: Boolean = True): MArray; overload;
 function Uncluttered: MArray; overload;
 function Unduplicated: MArray; overload;
 function Unified(const dAscending: Boolean = True): MArray; overload;
@@ -19,6 +21,54 @@ function Uniset: Integer; overload;
 {$ENDIF}
 
 {$IFDEF IMPLEMENTATION}
+{==============================================================================]
+  <Diversify>
+  @action: Returns a deduplicated copy of the array while preserving first-seen order.
+  @note: Uses TDictionary<MType, Byte> for O(n) average membership checks and
+         pre-allocates Result to Self.Length via SetSize before trimming to r.
+         Iterates forward when dAscending is True and backward (reverse first-seen)
+         when False; avoids TList overhead and relies on post-increment `Increase`.
+[==============================================================================}
+function MArrayHelper.Diversify(const dAscending: Boolean = True): MArray; overload;
+var
+  d: specialize TDictionary<MType, Byte>;
+  i, r: Integer;
+  s: MType;
+begin
+  if (Result.SetSize(Self.Length) = 0) then
+    Exit;
+  d := specialize TDictionary<MType, Byte>.Create;
+  r := 0;
+  try
+    case dAscending of
+      True:
+      for i := 0 to High(Self) do
+      begin
+        s := Self[i];
+        if not d.ContainsKey(s) then
+        begin
+          d.Add(s, 1);
+          Result[r.Increase] := s;
+        end;
+      end;
+	  False:
+      for i := High(Self) downto 0 do
+      begin
+        s := Self[i];
+        if not d.ContainsKey(s) then
+        begin
+          d.Add(s, 1);
+          Result[r.Increase] := s;
+        end;
+      end;
+    end;
+  finally
+    d.Free;
+  end;
+  SetLength(Result, r);
+end;
+
+
 {==============================================================================]
   <Diversified>
   @action: Alternative for Unique methods
@@ -156,6 +206,56 @@ begin
   end;
   SetLength(Self, Result);
 end;
+
+{==============================================================================]
+  <Selfique>
+  @action: Returns a deduplicated copy of the array using a two-pointer scan.
+  @note: O(n^2) time and O(n) output space with no dictionary or hashing
+         requirements. Preserves first-seen order when dAscending is True, or
+         reverse-first-seen order when False. Best reserved for small arrays or
+         non-hashable type values.
+[==============================================================================}
+function MArrayHelper.Selfique(const dAscending: Boolean = True): MArray; overload;
+var
+  i, j, r: Integer;
+  s: MType;
+  f: Boolean;
+begin
+  r := 0;
+  if (Self.Length > 0) then
+  case dAscending of
+    True:
+    for i := 0 to Result.Alloc(Self.Length) do
+    begin
+      s := Self[i];
+      f := False;
+      for j := 0 to (r - 1) do
+        if (Result[j] = s) then
+        begin
+          f := True;
+          Break;
+        end;
+      if not f then
+        Result[r.Increase] := s;
+    end;
+    False:
+    for i := Result.Alloc(Self.Length) downto 0 do
+    begin
+      s := Self[i];
+      f := False;
+      for j := 0 to (r - 1) do
+        if (Result[j] = s) then
+        begin
+          f := True;
+          Break;
+        end;
+      if not f then
+        Result[r.Increase] := s;
+    end;
+  end;
+  SetLength(Result, r);
+end;
+
 
 {==============================================================================]
   <Uncluttered>
