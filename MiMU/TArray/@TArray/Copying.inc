@@ -1,5 +1,6 @@
 {$IFDEF HELPERS}
 function Copy(const index: Integer = 0; const count: Integer = 2147483647): MArray; overload;
+function Copy(const sIndices: TRange): MArray; overload;
 function Doublet(const fromIndex: Integer = 0; const toIndex: Integer = 2147483647): MArray; overload;
 function Duplicate(const xTimes: Integer = 1): MArray; overload;
 function Elements(const returnIDs: TIntegerArray; const returnSort: Boolean = True): MArray; overload;
@@ -19,6 +20,9 @@ function Qet: MArray; overload;
 function Qet(const ID: TIntegerArray): MArray; overload;
 function Replica(const oAscending: Boolean = True): MArray; overload;
 function Replicate(const index: Integer = 0; const count: Integer = 2147483647): MArray; overload;
+function Ret(const sIndices: TRange): MArray; overload;
+function Ret(const sIndices: TIntegerArray): MArray; overload;
+function Ret(const sStart: Integer = 0; const sSize: Integer = 2147483647): MArray; overload;
 function Slice(const r: TRange): MArray; overload;
 function Slice(const r: TRangeArray): MArray; overload;
 function StartWith(const aItem: MType): MArray; overload;
@@ -48,6 +52,19 @@ begin
       Result[l] := Self[l + i];
   end else
     SetLength(Result, 0);
+end;
+
+{==============================================================================]
+  <Copy>
+  @action: Returns a slice of the array defined by sIndices, reversed if descending.
+  @note: Uses System.Copy starting at sIndices.Minimum for sIndices.Size elements,
+         then reverses Result in place via Result.Reverse when start > stop.
+[==============================================================================}
+function MArrayHelper.Copy(const sIndices: TRange): MArray; overload;
+begin
+  Result := System.Copy(Self, sIndices.Minimum, sIndices.Size);
+  if (sIndices.start > sIndices.stop) then
+    Result.Reverse;
 end;
 
 {==============================================================================]
@@ -414,6 +431,56 @@ begin
   i := Max(index, 0);
   for l := 0 to Result.Alloc(IfThen(((i + count) > l), (l - i), count)) do
     Result[l] := Self[l + i];
+end;
+
+{==============================================================================]
+  <Ret>
+  @action: Copies a slice of the array defined by a TRange, in forward or reverse order.
+  @note: Pre-allocates Result to sIndices.Size. When start > stop, elements are
+         copied in descending order; assumes bounds are valid (no range checks).
+[==============================================================================}
+function MArrayHelper.Ret(const sIndices: TRange): MArray; overload;
+var
+  i: Integer;
+begin
+  SetLength(Result, sIndices.Size);
+  case (sIndices.start > sIndices.stop) of
+    False:
+    for i := sIndices.start to sIndices.stop do
+      Result[i - sIndices.start] := Self[i];
+    True:
+    for i := sIndices.start downto sIndices.stop do
+      Result[sIndices.start - i] := Self[i];
+  end;
+end;
+
+{==============================================================================]
+  <Ret>
+  @action: Returns a new array containing elements gathered from Self at sIndices.
+  @note: Allocates Result via Result.Alloc(sIndices.Length) and copies Self[sIndices[i]]
+         in order; assumes all indices in sIndices are within Self's bounds.
+[==============================================================================}
+function MArrayHelper.Ret(const sIndices: TIntegerArray): MArray; overload;
+var
+  i: Integer;
+begin
+  for i := 0 to Result.Alloc(sIndices.Length) do
+    Result[i] := Self[sIndices[i]];
+end;
+
+{==============================================================================]
+  <Ret>
+  @action: Returns a forward slice of Self starting at sStart with up to sSize elements.
+  @note: Defaults to sStart = 0 and sSize = High(Int32); sizes Result via
+         Result.Alloc(Min(Self.Length - sStart, sSize)) and copies Self[sStart + i].
+         Assumes sStart is within bounds and Alloc returns the inclusive high index.
+[==============================================================================}
+function MArrayHelper.Ret(const sStart: Integer = 0; const sSize: Integer = 2147483647): MArray; overload;
+var
+  i: Integer;
+begin
+  for i := 0 to Result.Alloc(Min((Self.Length - sStart), sSize)) do
+    Result[i] := Self[sStart + i];
 end;
 
 {==============================================================================]

@@ -6,6 +6,8 @@ function XGrouping: T2DPointArray; overload;
 function XGroups(const oAscending: Boolean = True): T2DPointArray; overload;
 function XGroupz(const rAscending: Boolean = True): T2DPointArray; overload;
 function XGroupage(const rAscending: Boolean = True): T2DPointArray; overload;
+function XGroupment: T2DPointArray; overload;
+function XGroupset: T2DPointArray; overload;
 
 function YGroup(const rAscending: Boolean = True): T2DPointArray; overload;
 function YGrouped: T2DPointArray; overload;
@@ -14,6 +16,8 @@ function YGrouping: T2DPointArray; overload;
 function YGroups(const oAscending: Boolean = True): T2DPointArray; overload;
 function YGroupz(const rAscending: Boolean = True): T2DPointArray; overload;
 function YGroupage(const rAscending: Boolean = True): T2DPointArray; overload;
+function YGroupment: T2DPointArray; overload;
+function YGroupset: T2DPointArray; overload;
 {$ENDIF}
 
 {$IFDEF IMPLEMENTATION}
@@ -268,6 +272,82 @@ begin
 end;
 
 {==============================================================================]
+  <XGroupment>
+  @action: Groups contiguous points with equal X coordinates into a 2D array.
+  @note: Assumes Self is already ordered/clustered by X (single-pass run grouping).
+         Returns [Self.Copy] when Length < 2; pre-allocates Result to Self.Length,
+         slices runs via Self.Ret(s), and trims Result to r + 1. Uses Inc(r).
+[==============================================================================}
+function TPointArrayHelper.XGroupment: T2DPointArray; overload;
+var
+  i, l, r, h: Integer;
+  s: TRange;
+begin
+  l := Self.Length;
+  if (l < 2) then
+    Exit([Self.Copy]);
+  SetLength(Result, l);
+  s.Create(0, 0);
+  r := 0;
+  for i := 1 to (l - 1) do
+    if (Self[i].X <> Self[s.start].X) then
+    begin
+      Result[r] := Self.Ret(s);
+      Inc(r);
+      s := TRange.Construct(i, i);
+    end else
+      Inc(s.stop);
+  Result[r] := Self.Ret(s);
+  SetLength(Result, (r + 1));
+end;
+
+{==============================================================================]
+  <XGroupset>
+  @action: Groups points into sub-arrays by X coordinate using a hash map.
+  @note: Returns [Self.Copy] when fewer than 2 points exist. Uses
+         specialize TDictionary<Integer, Integer> to count group sizes in first-seen
+         order, allocates Result via Alloc, and scatters points into buckets.
+[==============================================================================}
+function TPointArrayHelper.XGroupset: T2DPointArray; overload;
+var
+  d: specialize TDictionary<Integer, Integer>;
+  l: TIntegerArray;
+  i, s, p, r: Integer;
+begin
+  if (Self.Length < 2) then
+    Exit([Self.Copy]);
+  d := specialize TDictionary<Integer, Integer>.Create;
+  try
+    r := 0;
+    for i := 0 to High(Self) do
+    begin
+      s := Self[i].X;
+      if not d.TryGetValue(s, p) then
+      begin
+        p := r.Increase;
+        d.Add(s, p);
+        SetLength(l, r);
+        l[p] := 1;
+      end else
+        Inc(l[p]);
+    end;
+    for i := 0 to Result.Alloc(r) do
+    begin
+      SetLength(Result[i], l[i]);
+      l[i] := 0;
+    end;
+    for i := 0 to High(Self) do
+	begin
+	  p := d[Self[i].X];
+      Result[p][l[p]] := Self[i];
+	  Inc(l[p]);
+	end;
+  finally
+    d.Free;
+  end;
+end;
+
+{==============================================================================]
   <YGroup>
   @action: Groups points into sub-arrays by matching Y coordinate.
   @note: Returns [Self.Copy] when fewer than 2 points exist. Sorts via
@@ -515,5 +595,80 @@ begin
       Inc(r);
       h := i;
     end;
+end;
+
+{==============================================================================]
+  <YGroupment>
+  @action: Groups contiguous points with equal Y coordinates into a 2D array.
+  @note: Assumes Self is already ordered/clustered by Y (single-pass run grouping).
+         Returns [Self.Copy] when Length < 2; pre-allocates Result to Self.Length,
+         slices runs via Self.Ret(s), and trims Result to r + 1. Uses r.Increase.
+[==============================================================================}
+function TPointArrayHelper.YGroupment: T2DPointArray; overload;
+var
+  i, l, r, h: Integer;
+  s: TRange;
+begin
+  l := Self.Length;
+  if (l < 2) then
+    Exit([Self.Copy]);
+  SetLength(Result, l);
+  s.Create(0, 0);
+  r := 0;
+  for i := 1 to (l - 1) do
+    if (Self[i].Y <> Self[s.start].Y) then
+    begin
+      Result[r.Increase] := Self.Ret(s);
+      s := TRange.Construct(i, i);
+    end else
+      Inc(s.stop);
+  Result[r] := Self.Ret(s);
+  SetLength(Result, (r + 1));
+end;
+
+{==============================================================================]
+  <YGroupset>
+  @action: Groups points into sub-arrays by Y coordinate using a hash map.
+  @note: Returns [Self.Copy] when fewer than 2 points exist. Uses
+         specialize TDictionary<Integer, Integer> to count group sizes in first-seen
+         order, allocates Result via Alloc, and scatters points into buckets.
+[==============================================================================}
+function TPointArrayHelper.YGroupset: T2DPointArray; overload;
+var
+  d: specialize TDictionary<Integer, Integer>;
+  l: TIntegerArray;
+  i, s, p, r: Integer;
+begin
+  if (Self.Length < 2) then
+    Exit([Self.Copy]);
+  d := specialize TDictionary<Integer, Integer>.Create;
+  try
+    r := 0;
+    for i := 0 to High(Self) do
+    begin
+      s := Self[i].Y;
+      if not d.TryGetValue(s, p) then
+      begin
+        p := r.Increase;
+        d.Add(s, p);
+        SetLength(l, r);
+        l[p] := 1;
+      end else
+        Inc(l[p]);
+    end;
+    for i := 0 to Result.Alloc(r) do
+    begin
+      SetLength(Result[i], l[i]);
+      l[i] := 0;
+    end;
+    for i := 0 to High(Self) do
+	begin
+      p := d[Self[i].Y];
+      Result[p][l[p]] := Self[i];
+	  Inc(l[p]);
+	end;
+  finally
+    d.Free;
+  end;
 end;
 {$ENDIF}
