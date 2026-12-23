@@ -55,6 +55,14 @@ function Trim(const tCount: Integer = 1): MArray; overload;
 function Truncate(const tRate: Double = 10): MArray; overload;
 function Where(const predicate: MPredicate): MArray; overload;
 function Divergence(const target: MArray): MArray; overload;
+
+function Elide(const eIndices: TIntegerArray): Integer; overload;
+function Elide(const eIndices: TRange): Integer; overload;
+function Elide(const eID: Integer): Integer; overload;
+
+function Elided(const eIndices: TIntegerArray): MArray; overload;
+function Elided(const eIndices: TRange): MArray; overload;
+function Elided(const eID: Integer): MArray; overload;
 {$ENDIF}
 
 {$IFDEF IMPLEMENTATION}
@@ -1584,5 +1592,159 @@ end;
 function MArrayHelper.Divergence(const target: MArray): MArray; overload;
 begin
   Result := (Self >< target);
+end;
+
+{==============================================================================]
+  <Elide>
+  @action: Removes the elements at the given indices from Self in place,
+           preserving the order of the rest, and returns the new length.
+  @note: Indices may be unsorted; duplicates and out-of-range values are
+         ignored. indices is not modified. With no valid indices, Self is
+         left unchanged.
+		 Average time is O(n + k log k) for k indices.
+[==============================================================================}
+function MArrayHelper.Elide(const eIndices: TIntegerArray): Integer; overload;
+var
+  r: TIntegerArray;
+  i, c, m, s: Integer;
+begin
+  s := Self.Length;
+  if (s = 0) then
+    Exit(0);
+  r := eIndices.Refined(0, (s - 1));
+  m := r.Length;
+  if (m = 0) then
+    Exit(s);
+  Result := r[0];
+  c := 0;
+  for i := r[0] to (s - 1) do
+    if ((c < m) and (i = r[c])) then
+      Inc(c)
+    else
+      Self[Result.Increase] := Self[i];
+  SetLength(Self, Result);
+end;
+
+{==============================================================================]
+  <Elide>
+  @action: Removes the elements in the inclusive index range from Self in
+           place, preserving order, and returns the new length.
+  @note: Range direction is ignored and out-of-range parts are clipped. A range
+         entirely outside the array leaves Self unchanged. O(n).
+[==============================================================================}
+function MArrayHelper.Elide(const eIndices: TRange): Integer; overload;
+var
+  a, b, i, m, s: Integer;
+begin
+  s := Self.Length;
+  if (s = 0) then
+    Exit(0);
+  a := Max(eIndices.Minimum, 0);
+  b := Min(eIndices.Maximum, (s - 1));
+  if (a > b) then
+    Exit(s);
+  m := ((b - a) + 1);
+  for i := (b + 1) to (s - 1) do
+    Self[i - m] := Self[i];
+  Result := (s - m);
+  SetLength(Self, Result);
+end;
+
+{==============================================================================]
+  <Elide>
+  @action: Removes the element at the given index from Self in place,
+           preserving order, and returns the new length.
+  @note: An out-of-range index leaves Self unchanged. O(n - eID).
+[==============================================================================}
+function MArrayHelper.Elide(const eID: Integer): Integer; overload;
+var
+  i: Integer;
+begin
+  Result := Self.Length;
+  if ((eID < 0) or (eID >= Result)) then
+    Exit;
+  for i := eID to (Result.Decrement - 1) do
+    Self[i] := Self[i + 1];
+  SetLength(Self, Result);
+end;
+
+{==============================================================================]
+  <Elided>
+  @action: Returns a copy of Self with the elements at the given indices left
+           out, preserving the original order of the rest.
+  @note: Self and indices are not modified. Indices may be unsorted; duplicates
+         and out-of-range values are ignored. No valid indices gives a full
+         copy; an empty Self, or every index listed, gives an empty array.
+         Average time is O(n + k log k) for k indices.
+[==============================================================================}
+function MArrayHelper.Elided(const eIndices: TIntegerArray): MArray; overload;
+var
+  r: TIntegerArray;
+  m, i, c, l, s: Integer;
+begin
+  s := Self.Length;
+  if (s = 0) then
+    Exit([]);
+  r := eIndices.Refined(0, (s - 1));
+  m := r.Length;
+  if (m = 0) then
+    Exit(Self.Copy);
+  if (m = s) then
+    Exit([]);
+  c := 0;
+  l := 0;
+  for i := 0 to Result.Alloc(s) do
+    if ((c < m) and (i = r[c])) then
+      Inc(c)
+    else
+      Result[l.Increase] := Self[i];
+  SetLength(Result, l);
+end;
+
+{==============================================================================]
+  <Elided>
+  @action: Returns a copy of Self without the elements in the inclusive index
+           range, preserving order.
+  @note: Self is not modified. Range direction is ignored and out-of-range
+         parts are clipped. A range entirely outside the array gives a full
+         copy. O(n).
+[==============================================================================}
+function MArrayHelper.Elided(const eIndices: TRange): MArray; overload;
+var
+  a, b, i, m, s: Integer;
+begin
+  s := Self.Length;
+  if (s = 0) then
+    Exit([]);
+  a := Max(eIndices.Minimum, 0);
+  b := Min(eIndices.Maximum, (s - 1));
+  if (a > b) then
+    Exit(Self.Copy);
+  m := ((b - a) + 1);
+  SetLength(Result, (s - m));
+  for i := 0 to (a - 1) do
+    Result[i] := Self[i];
+  for i := (b + 1) to (s - 1) do
+    Result[i - m] := Self[i];
+end;
+
+{==============================================================================]
+  <Elided>
+  @action: Returns a copy of Self without the element at the given index,
+           preserving order.
+  @note: Self is not modified. An out-of-range index gives a full copy. O(n).
+[==============================================================================}
+function MArrayHelper.Elided(const eID: Integer): MArray; overload;
+var
+  i, s: Integer;
+begin
+  s := Self.Length;
+  if ((eID < 0) or (eID >= s)) then
+    Exit(Self.Copy);
+  SetLength(Result, (s - 1));
+  for i := 0 to (eID - 1) do
+    Result[i] := Self[i];
+  for i := (eID + 1) to (s - 1) do
+    Result[i - 1] := Self[i];
 end;
 {$ENDIF}
