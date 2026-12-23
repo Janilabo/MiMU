@@ -20,6 +20,10 @@ function Retain(const operand: MType; const op: string = '='): MArray; overload;
 
 function QuickElect(const K: Integer; const oAscending: Boolean = True): MType; overload;
 function QuickSelect(const K: Integer; const oAscending: Boolean = True): MType; overload;
+
+function Refined(const rMinimum, rMaximum: MType): MArray; overload;
+function Elide(const indices: TIntegerArray): Integer; overload;
+function Elided(const indices: TIntegerArray): MArray; overload;
 {$ENDIF}
 
 {$IFDEF IMPLEMENTATION}
@@ -512,5 +516,91 @@ begin
       Break;
   end;
   Result := Self[K];
+end;
+
+{==============================================================================]
+  <Refined>
+  @action: Returns a sorted, deduplicated copy of the array containing only
+           elements within the inclusive range [rMinimum, rMaximum].
+  @note: Returns an empty array if the source is empty or rMinimum > rMaximum.
+         Time complexity is O(n log n) due to sorting; early-exits once elements exceed rMaximum.
+[==============================================================================}
+function MArrayHelper.Refined(const rMinimum, rMaximum: MType): MArray; overload;
+var
+  i, r: Integer;
+begin
+  if ((Self.Length = 0) or (rMinimum > rMaximum)) then
+    Exit([]);
+  Result := Self.QuickSorted;
+  r := 0;
+  for i := 0 to High(Self) do
+    if (Result[i] > rMaximum) then
+      Break
+    else if ((Result[i] >= rMinimum) and ((r = 0) or (Result[i] <> Result[r - 1]))) then
+      Result[r.Increase] := Result[i];
+  SetLength(Result, r);
+end;
+
+{==============================================================================]
+  <Elide>
+  @action: Removes the elements at the given indices from Self in place,
+           preserving the order of the rest, and returns the new length.
+  @note: Indices may be unsorted; duplicates and out-of-range values are
+         ignored. indices is not modified. With no valid indices, Self is
+         left unchanged.
+[==============================================================================}
+function MArrayHelper.Elide(const indices: TIntegerArray): Integer; overload;
+var
+  r: TIntegerArray;
+  i, c, m, s: Integer;
+begin
+  s := Self.Length;
+  if (s = 0) then
+    Exit(0);
+  r := indices.Refined(0, (s - 1));
+  m := r.Length;
+  if (m = 0) then
+    Exit(s);
+  Result := r[0];
+  c := 0;
+  for i := r[0] to (s - 1) do
+    if ((c < m) and (i = r[c])) then
+      Inc(c)
+    else
+      Self[Result.Increase] := Self[i];
+  SetLength(Self, Result);
+end;
+
+{==============================================================================]
+  <Elided>
+  @action: Returns a copy of Self with the elements at the given indices left
+           out, preserving the original order of the rest.
+  @note: Self and indices are not modified. Indices may be unsorted; duplicates
+         and out-of-range values are ignored. No valid indices gives a full
+         copy; an empty Self, or every index listed, gives an empty array.
+         Average time is O(n + k log k) for k indices.
+[==============================================================================}
+function MArrayHelper.Elided(const indices: TIntegerArray): MArray; overload;
+var
+  r: TIntegerArray;
+  m, i, c, l, s: Integer;
+begin
+  s := Self.Length;
+  if (s = 0) then
+    Exit([]);
+  r := indices.Refined(0, (s - 1));
+  m := r.Length;
+  if (m = 0) then
+    Exit(Self.Copy);
+  if (m = s) then
+    Exit([]);
+  c := 0;
+  l := 0;
+  for i := 0 to Result.Alloc(s) do
+    if ((c < m) and (i = r[c])) then
+      Inc(c)
+    else
+      Result[l.Increase] := Self[i];
+  SetLength(Result, l);
 end;
 {$ENDIF}
