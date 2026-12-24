@@ -3,6 +3,7 @@ function Ascign: Integer; overload;
 function Bias: Integer; overload;
 function Descign: Integer; overload;
 function Dir: Integer; overload;
+function Directa: Integer; overload;
 function Direction: Integer; overload;
 function Drift: Integer; overload;
 function Flow: Integer; overload;
@@ -85,6 +86,18 @@ begin
 end;
 
 {==============================================================================]
+  <Directa>
+  @action: Compares Self.stop to Self.start and returns the range direction sign (-1, 0, or 1).
+  @note:  1  => ascending  (stop > start)
+         -1  => descending (stop < start)
+          0  => degenerate (stop = start)
+[==============================================================================}
+function TRange.Directa: Integer; overload;
+begin
+  Result := Self.stop.Compare(Self.start); 
+end;
+
+{==============================================================================]
   <Direction>
   @action: Returns the orientation of the range.
   @note: 1  => descending (stop > start)
@@ -154,7 +167,7 @@ end;
 [==============================================================================}
 function TRange.Orientation: Integer; overload;
 begin
-  Result := IfThen((Self.Stop < Self.Start), -1, 1);
+  Result := IfThen((Self.stop < Self.start), -1, 1);
 end;
 
 {==============================================================================]
@@ -180,9 +193,9 @@ end;
 [==============================================================================}
 function TRange.Polarity: Integer; overload;
 begin
-  if (Self.Start < Self.Stop) then
+  if (Self.start < Self.stop) then
     Result := 1
-  else if (Self.Start > Self.Stop) then
+  else if (Self.start > Self.stop) then
     Result := -1
   else
     Result := 0;
@@ -200,7 +213,7 @@ end;
 [==============================================================================}
 function TRange.Sgn: Integer; overload;
 begin
-  Result := (Ord(Self.Start < Self.Stop) - Ord(Self.Start > Self.Stop));
+  Result := (Ord(Self.start < Self.stop) - Ord(Self.start > Self.stop));
 end;
 
 {==============================================================================]
@@ -394,20 +407,18 @@ end;
 {==============================================================================]
   <Step>
   @action: Returns the value at the specified index in the range, computed using
-           the range's direction and step.
-           If the index is out of bounds (index < 0 or index >= Size), the function
-           returns -2147483648 (Integer.MinValue) as a sentinel value.
-  @note: This function combines the range's start value, stride, and index to
-         produce the element at the requested position:
-         Result = start + index * (Stride - 1)
-         This function is typically used for indexed access without allocating
-         an array. 
+           Self.start and the range's stride.
+           If index is out of bounds (index < 0 or index >= Size), returns
+           -2147483648 (Integer.MinValue) as a sentinel value.
+  @note: Formula: Result = start + index * Stride
+         TRange instances are inclusive and never empty.
+  @seealso: Stride
 [==============================================================================}
 function TRange.Step(const index: Integer): Integer; overload;
 begin
-  if ((index < 0) or (index >= Self.Size)) then
+  if (index < 0) or (index >= Self.Size) then
     Exit(-2147483648);
-  Result := ((Self.start + Index) * (Self.Stride - 1));
+  Result := (Self.start + (index * Self.Stride));
 end;
 
 {==============================================================================]
@@ -454,7 +465,7 @@ end;
 [==============================================================================}
 function TRange.Trend: Integer; overload;
 begin
-  Result := Sign(Self.Stop - Self.Start);
+  Result := Sign(Self.stop - Self.start);
 end;
 
 {==============================================================================]

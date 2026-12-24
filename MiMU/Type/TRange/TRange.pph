@@ -24,6 +24,7 @@
 {$I @TRange/Extension.inc}
 {$I @TRange/Extremes.inc}
 {$I @TRange/Frame.inc}
+{$I @TRange/Gathering.inc}
 {$I @TRange/Identity.inc}
 {$I @TRange/Inclination.inc}
 {$I @TRange/Inclusion.inc}
