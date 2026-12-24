@@ -12,12 +12,14 @@ function Gather(const ID: TIntegerArray): MArray; overload;
 function Get: MArray; overload;
 function Get(const ID: TIntegerArray): MArray; overload;
 function Get(const ID: TRange): MArray; overload;
+function Get(const gMask: TBooleanArray): MArray; overload;
 function Next(const index: Integer; const count: Integer = 2147483647): MArray; overload;
 function Piece(const sIndexes: TRange): MArray; overload;
 function Previous(const index: Integer; const count: Integer = 2147483647): MArray; overload;
 function Qet(const ID: TRange): MArray; overload;
 function Qet: MArray; overload;
 function Qet(const ID: TIntegerArray): MArray; overload;
+function Qet(const gMask: TBooleanArray): MArray; overload;
 function Replica(const oAscending: Boolean = True): MArray; overload;
 function Replicate(const index: Integer = 0; const count: Integer = 2147483647): MArray; overload;
 function Ret(const sIndices: TRange): MArray; overload;
@@ -25,10 +27,15 @@ function Ret(const sIndices: TIntegerArray): MArray; overload;
 function Ret(const sStart: Integer = 0; const sSize: Integer = 2147483647): MArray; overload;
 function Slice(const r: TRange): MArray; overload;
 function Slice(const r: TRangeArray): MArray; overload;
+function Slice(const iStart, iStop: Integer): MArray; overload;
 function StartWith(const aItem: MType): MArray; overload;
 function StartWith(const aItem: MArray): MArray; overload;
 function Take(const index: Integer = 0; const count: Integer = 2147483647): MArray; overload;
 function Take(const ID: TIntegerArray): MArray; overload;
+function Zelf(const sIndices: TIntegerArray): MArray; overload;
+function Zelf(const sIndices: TRange): MArray; overload;
+function Zelf(const gMask: TBooleanArray): MArray; overload;
+function Zelf: MArray; overload;
 {$ENDIF}
 
 {$IFDEF IMPLEMENTATION}
@@ -294,6 +301,23 @@ begin
 end;
 
 {==============================================================================]
+  <Get>
+  @action: Returns a new array containing the elements of Self where gMask is True.
+  @note: Non-mutating. Scans up to Min(Length(gMask), Length(Self)) indices;
+         extra mask or source elements are ignored.
+[==============================================================================}
+function MArrayHelper.Get(const gMask: TBooleanArray): MArray; overload;
+var
+  i, r: Integer;
+begin
+  r := 0;
+  for i := 0 to Result.Alloc(Min(gMask.Length, Self.Length)) do
+    if gMask[i] then
+      Result[r.Increase] := Self[i];
+  SetLength(Result, r);
+end;
+
+{==============================================================================]
   <Next>
   @action: Returns next items from array by index and count.
   @note: None.	
@@ -378,7 +402,7 @@ begin
     Result[i] := Self[i];
  end;
  
- {==============================================================================]
+{==============================================================================]
   <Qet>
   @action: Outputs array of items from arr by indexes (IDs).
   @note: Unsafe method! No safety checking.
@@ -389,6 +413,22 @@ var
 begin
   for i := 0 to Result.Alloc(ID.Length) do
     Result[i] := Self[ID[i]];
+end;
+
+{==============================================================================]
+  <Qet>
+  @action: Returns a new array containing the elements of Self where gMask is True.
+  @note: Unsafe method! No safety checking. Assumes Length(gMask) <= Length(Self).
+[==============================================================================}
+function MArrayHelper.Qet(const gMask: TBooleanArray): MArray; overload;
+var
+  i, r: Integer;
+begin
+  r := 0;
+  for i := 0 to Result.Alloc(gMask.Length) do
+    if gMask[i] then
+	  Result[r.Increase] := Self[i];
+  SetLength(Result, r);
 end;
 
 {==============================================================================]
@@ -532,6 +572,47 @@ begin
 end;
 
 {==============================================================================]
+  <Slice>
+  @action: Returns a new array containing the elements of Self from iStart to
+           iStop inclusive, reversing order when iStart > iStop.
+  @note: Non-mutating. Bounds are clamped to [0..High(Self)]; returns [] if
+         Self is empty or the clamped segment does not intersect [0..High(Self)].
+         Full-length ascending slices return Self.Copy.
+[==============================================================================}
+function MArrayHelper.Slice(const iStart, iStop: Integer): MArray; overload;
+var
+  a, b, h, s, i, r: Integer;
+begin
+  h := High(Self);
+  if (h = -1) then
+    Exit([]);
+  case (iStart <= iStop) of
+    True:
+    begin
+      a := Max(iStart, 0);
+      b := Min(iStop, h);
+      if (a > b) then
+        Exit([]);
+      s := ((b - a) + 1);
+      if (s = (h + 1)) then
+        Exit(Self.Copy);
+      Result := Self.Copy(a, s);
+    end;
+    False:
+    begin
+	  a := Min(iStart, h);
+      b := Max(iStop, 0);
+      if (a < b) then
+        Exit([]);
+      SetLength(Result, ((a - b) + 1));
+      r := 0;
+      for i := a downto b do
+        Result[r.Increase] := Self[i];
+    end;
+  end;
+end;
+
+{==============================================================================]
   <StartWith>
   @action: Returns a new array containing the elements of the current array
            starting from the first occurrence of aItem through to the end
@@ -622,5 +703,105 @@ begin
     if ((ID[i] <= h) and (ID[i] > -1)) then
       Result[r.Increase] := Self[ID[i]];
   SetLength(Result, r);
+end;
+
+{==============================================================================]
+  <Zelf>
+  @action: Returns a new array containing the elements of Self at the valid
+           indices listed in sIndices, preserving their order.
+  @note: Non-mutating. Out-of-range indices are ignored; duplicates and
+         permutations are allowed. Empty Self, empty sIndices, or no valid
+         indices return [].
+[==============================================================================}
+function MArrayHelper.Zelf(const sIndices: TIntegerArray): MArray; overload;
+var
+  i, h, s, l, r: Integer;
+begin
+  h := High(Self);
+  if ((h = -1) or (sIndices.Length = 0)) then
+    Exit([]);
+  l := 0;
+  for s in sIndices do
+    if ((s >= 0) and (s <= h)) then
+      Inc(l);
+  r := 0;
+  if (Result.SetSize(l) > 0) then
+  for s in sIndices do
+    if ((s >= 0) and (s <= h)) then
+      Result[r.Increase] := Self[s];
+end;
+
+{==============================================================================]
+  <Zelf>
+  @action: Returns a new array containing the elements of Self within the
+           inclusive index range sIndices, reversing order when Descending is
+           True.
+  @note: Non-mutating. Bounds are clamped to [0..High(Self)]; returns [] if
+         Self is empty or the clamped range is empty. Full-range ascending
+         slices return Self.Copy.
+[==============================================================================}
+function MArrayHelper.Zelf(const sIndices: TRange): MArray; overload;
+var
+  a, b, h, s, i, r: Integer;
+begin
+  h := High(Self);
+  if (h = -1) then
+    Exit([]);
+  a := Max(sIndices.Minimum, 0);
+  b := Min(sIndices.Maximum, h);
+  if (a > b) then
+    Exit([]);
+  s := ((b - a) + 1);
+  if sIndices.Descending then
+  begin
+    SetLength(Result, s);
+    r := 0;
+    for i := b downto a do
+      Result[r.Increase] := Self[i];
+    Exit;
+  end;
+  if (s = (h + 1)) then
+    Exit(Self.Copy);
+  Result := Self.Copy(a, s);
+end;
+
+{==============================================================================]
+  <Zelf>
+  @action: Returns a new array containing the elements of Self where gMask is
+           True.
+  @note: Non-mutating. Scans up to Min(Length(gMask), Length(Self)) indices;
+         extra mask or source elements are ignored. Returns [] if no elements
+         match, or a copy of Self if all elements are selected by a mask at
+         least as long as Self.
+[==============================================================================}
+function MArrayHelper.Zelf(const gMask: TBooleanArray): MArray; overload;
+var
+  i, l, c, r, s, m: Integer;
+begin
+  s := Self.Length;
+  m := gMask.Length;
+  l := Min(m, s);
+  if (l = 0) then
+    Exit([]);
+  c := 0;
+  for i := 0 to (l - 1) do
+    if gMask[i] then
+      Inc(c);
+  if (c = 0) then
+    Exit([]);
+  if ((c = s) and (m >= s)) then
+    Exit(Self.Copy);
+  SetLength(Result, c);
+  r := 0;
+  for i := 0 to (l - 1) do
+    if gMask[i] then
+      Result[r.Increase] := Self[i];
+end;
+
+function MArrayHelper.Zelf: MArray; overload;
+begin
+  if (Self.Length = 0) then
+    Exit([]);
+  Result := Self.Copy;
 end;
 {$ENDIF}

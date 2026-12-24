@@ -35,6 +35,7 @@
 {$I @TArray/Query.inc}
 {$I @TArray/Randomization.inc}
 {$I @TArray/Recede.inc}
+{$I @TArray/Rejection.inc}
 {$I @TArray/Relocation.inc}
 {$I @TArray/Removal.inc}
 {$I @TArray/Reordering.inc}
