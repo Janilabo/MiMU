@@ -4,6 +4,7 @@ function Intermerge(const items: MArray; const oAscending: Boolean = True): Inte
 function Intermerged(const items: MArray; const oAscending: Boolean = True): Integer; overload;
 function Melt(const items: MArray; const oAscending: Boolean = True): Integer; overload;
 function Meltify(const items: MArray; const oAscending: Boolean = True): Integer; overload;
+function Mesh(const A, B: MArray; const oAscending: Boolean = True): Integer; overload;
 function Weld(const A, B: MArray; const oAscending: Boolean = True): Integer; overload;
 {$ENDIF}
 
@@ -230,6 +231,40 @@ begin
     Result[t.Increase] := A[i.Increase];
   while (j < r) do
     Result[t.Increase] := B[j.Increase];
+end;
+
+{==============================================================================]
+  <Mesh>
+  @action: Performs a two-way sorted merge of arrays A and B into Self,
+           returning the merged element count (Length(A) + Length(B)).
+  @note: Assumes A and B are already sorted in the direction requested by
+         oAscending (True for ascending, False for descending); otherwise the
+         output order is not guaranteed. Resizes Self via SetSize and returns
+         the total count even if SetSize reports 0 (no-op/failure). Uses
+         post-increment semantics on index helpers (.Increase) for A, B, and
+         Self.
+[==============================================================================}
+function MArrayHelper.Mesh(const A, B: MArray; const oAscending: Boolean = True): Integer; overload;
+var
+  l, r, i, j, t: Integer;
+begin
+  l := A.Length;
+  r := B.Length;
+  Result := (l + r);
+  if (Self.SetSize(Result) = 0) then
+    Exit;
+  i := 0;
+  j := 0;
+  t := 0;
+  while ((i < l) and (j < r)) do
+    if IfThen(oAscending, (A[i] <= B[j]), (A[i] >= B[j])) then
+      Self[t.Increase] := A[i.Increase]
+    else
+      Self[t.Increase] := B[j.Increase];
+  while (i < l) do
+    Self[t.Increase] := A[i.Increase];
+  while (j < r) do
+    Self[t.Increase] := B[j.Increase];
 end;
 
 {==============================================================================]

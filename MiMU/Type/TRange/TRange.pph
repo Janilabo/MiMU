@@ -2,6 +2,22 @@
 
 {$I Enumerator.inc}
 
+{$DEFINE TRange}{$I ../Defines.inc}
+
+{$DEFINE TArr := TIntegerArray}{$I @TRange/Gathering.inc}
+{$DEFINE TArr := TDoubleArray}{$I @TRange/Gathering.inc}
+{$DEFINE TArr := TStringArray}{$I @TRange/Gathering.inc}
+{$DEFINE TArr := TCharArray}{$I @TRange/Gathering.inc}
+{$DEFINE TArr := TBooleanArray}{$I @TRange/Gathering.inc}
+{$DEFINE TArr := TPointArray}{$I @TRange/Gathering.inc}
+{$DEFINE TArr := TBoxArray}{$I @TRange/Gathering.inc}
+{$DEFINE TArr := TRangeArray}{$I @TRange/Gathering.inc}
+{$DEFINE TArr := TConnectionArray}{$I @TRange/Gathering.inc}
+{$DEFINE TArr := TCircleArray}{$I @TRange/Gathering.inc}
+{$DEFINE TArr := TTriangleArray}{$I @TRange/Gathering.inc}
+{$DEFINE TArr := TSegmentArray}{$I @TRange/Gathering.inc}
+{$DEFINE TArr := TInt64Array}{$I @TRange/Gathering.inc}
+
 {$I @TRange/Access.inc}
 {$I @TRange/Adjust.inc}
 {$I @TRange/Arity.inc}
@@ -24,7 +40,6 @@
 {$I @TRange/Extension.inc}
 {$I @TRange/Extremes.inc}
 {$I @TRange/Frame.inc}
-{$I @TRange/Gathering.inc}
 {$I @TRange/Identity.inc}
 {$I @TRange/Inclination.inc}
 {$I @TRange/Inclusion.inc}

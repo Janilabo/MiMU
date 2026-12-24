@@ -149,6 +149,7 @@ function Stages: TIntegerArray; overload;
 function Start1: TIntegerArray; overload;
 function Stepped(const sSize: Integer = 1): TIntegerArray; overload;
 function Steps: TIntegerArray; overload;
+function Stepset: TIntegerArray; overload;
 function Stock: TIntegerArray; overload;
 function Stop1: TIntegerArray; overload;
 function Storage: TIntegerArray; overload;
@@ -4203,6 +4204,22 @@ begin
     p^ := ((p - 1)^ + s);
     Inc(p);
   end;
+end;
+
+{==============================================================================]
+  <Stepset>
+  @action: Materializes the range into a TIntegerArray by evaluating Self.Step(i)
+           for each index from 0 to Result.Alloc(Self.Size).
+  @note: Uses Result.Alloc(Self.Size) to allocate the dynamic array and supply
+         the inclusive upper loop bound (Size - 1). TRange instances are
+         inclusive and never empty.
+[==============================================================================}
+function TRange.Stepset: TIntegerArray; overload;
+var
+  i: Integer;
+begin
+  for i := 0 to Result.Alloc(Self.Size) do
+    Result[i] := Self.Step(i);
 end;
 
 {==============================================================================]
