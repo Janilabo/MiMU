@@ -6,6 +6,8 @@ generic function Swop<T>(var A, B, C: T; const oAscending: Boolean = True): Bool
 generic function Arrange<T>(var A, B: T; const oAscending: Boolean = True): Boolean; overload;
 generic function Arrange<T>(var A, B, C: T; const oAscending: Boolean = True): Boolean; overload;
 generic function Trade<T>(var A, B: T): Boolean; overload;
+
+generic function Switch<T>(var arr: array of T; const A, B: Integer): Boolean; overload;
 {$ENDIF}
 
 {$IFDEF IMPLEMENTATION}
@@ -126,5 +128,25 @@ begin
     A := B;
     B := C;
   end;
+end;
+
+{==============================================================================]
+  <Switch>
+  @action: Swaps the elements at indices A and B within Arr in place.
+  @note: Returns True if A <> B and the swap occurred; returns False as a
+         no-op when A = B. Uses a local temporary C: T (no <> operator on T
+         required; safe for managed types). Assumes 0-based indexing and
+         valid bounds for A and B.
+[==============================================================================}
+generic function Switch<T>(var arr: array of T; const A, B: Integer): Boolean; overload;
+var
+  C: T;
+begin
+  if ((A = B) or (A < Low(arr)) or (A > High(arr)) or (B < Low(arr)) or (B > High(arr))) then
+    Exit(False);
+  C := arr[A];
+  arr[A] := arr[B];
+  arr[B] := C;
+  Result := True;
 end;
 {$ENDIF}

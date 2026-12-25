@@ -66,6 +66,8 @@ function Turn: Integer; overload;
 function Turn(const rIndexes: TRange): Integer; overload;
 function Turned: MArray; overload;
 function Upend: Integer; overload;
+
+function Tack(var rIndices: TRange): Integer; overload;
 {$ENDIF}
 
 {$IFDEF IMPLEMENTATION}
@@ -1512,5 +1514,35 @@ begin
   Result := ((h.Assign(High(Self)) + 1) div 2);
   for i := 0 to (Result - 1) do
     Swap(Self[i], Self[h - i]);
+end;
+
+{==============================================================================]
+  <Tack>
+  @action: Reverses the elements of Self in place across the index span
+           defined by rIndices, returning the span size.
+  @note: Temporarily grows Self by one element (index l) via Alloc to use as
+         a swap scratch slot, then shrinks Self back to length l. Swaps inward
+         using a TRange initialized from Self.Minimum - 1 and Self.Maximum + 1
+         with pre-increment/pre-decrement (.Increment, .Decrement). No-ops
+         (returns Size) for spans shorter than 2. Assumes rIndices and Self
+         bounds are valid and inclusive.
+[==============================================================================}
+function MArrayHelper.Tack(var rIndices: TRange): Integer; overload;
+var
+  l: Integer;
+  r: TRange;
+begin
+  Result := rIndices.Size;
+  if (Result < 2) then
+    Exit;
+  l := Self.Alloc(Self.Length + 1);
+  r := TRange.Construct((rIndices.Minimum - 1), (rIndices.Maximum + 1));
+  while (r.start.Increment < r.stop.Decrement) do
+  begin
+    Self[l] := Self[r.start];
+    Self[r.start] := Self[r.stop];
+    Self[r.stop] := Self[l];
+  end;
+  SetLength(Self, l);
 end;
 {$ENDIF}
