@@ -99,7 +99,6 @@
 {$I @TArray/Sortable/Numeric/Analytics.inc}
 {$I @TArray/Sortable/Numeric/Bounding.inc}
 {$I @TArray/Sortable/Numeric/Cloning.inc}
-{$I @TArray/Sortable/Numeric/Copying.inc}
 {$I @TArray/Sortable/Numeric/Counting.inc}
 {$I @TArray/Sortable/Numeric/Deduplication.inc}
 {$I @TArray/Sortable/Numeric/Extrema.inc}

@@ -1,12 +1,12 @@
 {$IFDEF FUNCTIONS}
-generic function Swap<T>(var A, B: T): Boolean; overload;
+generic procedure Swap<T>(var A, B: T); overload;
+generic function Barter<T>(var A, B: T): Boolean; overload;
 generic function Swappify<T>(var current: T; var target: T): T; overload;
 generic function Swop<T>(var A, B: T; const oAscending: Boolean = True): Boolean; overload;
 generic function Swop<T>(var A, B, C: T; const oAscending: Boolean = True): Boolean; overload;
 generic function Arrange<T>(var A, B: T; const oAscending: Boolean = True): Boolean; overload;
 generic function Arrange<T>(var A, B, C: T; const oAscending: Boolean = True): Boolean; overload;
 generic function Trade<T>(var A, B: T): Boolean; overload;
-
 generic function Switch<T>(var arr: array of T; const A, B: Integer): Boolean; overload;
 {$ENDIF}
 
@@ -17,7 +17,22 @@ generic function Switch<T>(var arr: array of T; const A, B: Integer): Boolean; o
   @note: Returns True if the values were different before the swap, False otherwise.
          Requires that type T supports the <> operator.
 [==============================================================================}
-generic function Swap<T>(var A, B: T): Boolean; overload;
+generic procedure Swap<T>(var A, B: T); overload;
+var
+  C: T;
+begin
+  C := A;
+  A := B;
+  B := C;
+end;
+
+{==============================================================================]
+  <Barter>
+  @action: Swaps the values of two variables of any type T.
+  @note: Returns True if the values were different before the swap, False otherwise.
+         Requires that type T supports the <> operator.
+[==============================================================================}
+generic function Barter<T>(var A, B: T): Boolean; overload;
 var
   C: T;
 begin
@@ -95,7 +110,7 @@ generic function Arrange<T>(var A, B: T; const oAscending: Boolean = True): Bool
 begin
   Result := ((oAscending and (A > B)) or ((not oAscending) and (A < B)));
   if Result then
-    specialize Swap<T>(A, B);
+    specialize Barter<T>(A, B);
 end;
 
 {==============================================================================]
@@ -142,11 +157,11 @@ generic function Switch<T>(var arr: array of T; const A, B: Integer): Boolean; o
 var
   C: T;
 begin
-  if ((A = B) or (A < Low(arr)) or (A > High(arr)) or (B < Low(arr)) or (B > High(arr))) then
-    Exit(False);
+  Result := ((A <> B) and (A >= Low(arr)) and (A <= High(arr)) and (B >= Low(arr)) and (B <= High(arr)));
+  if not Result then
+    Exit;
   C := arr[A];
   arr[A] := arr[B];
   arr[B] := C;
-  Result := True;
 end;
 {$ENDIF}

@@ -2,22 +2,6 @@
 
 {$I Enumerator.inc}
 
-{$DEFINE TRange}{$I ../Defines.inc}
-
-{$DEFINE TArr := TIntegerArray}{$I @TRange/Selector.inc}
-{$DEFINE TArr := TDoubleArray}{$I @TRange/Selector.inc}
-{$DEFINE TArr := TStringArray}{$I @TRange/Selector.inc}
-{$DEFINE TArr := TCharArray}{$I @TRange/Selector.inc}
-{$DEFINE TArr := TBooleanArray}{$I @TRange/Selector.inc}
-{$DEFINE TArr := TPointArray}{$I @TRange/Selector.inc}
-{$DEFINE TArr := TBoxArray}{$I @TRange/Selector.inc}
-{$DEFINE TArr := TRangeArray}{$I @TRange/Selector.inc}
-{$DEFINE TArr := TConnectionArray}{$I @TRange/Selector.inc}
-{$DEFINE TArr := TCircleArray}{$I @TRange/Selector.inc}
-{$DEFINE TArr := TTriangleArray}{$I @TRange/Selector.inc}
-{$DEFINE TArr := TSegmentArray}{$I @TRange/Selector.inc}
-{$DEFINE TArr := TInt64Array}{$I @TRange/Selector.inc}
-
 {$I @TRange/Access.inc}
 {$I @TRange/Adjust.inc}
 {$I @TRange/Arity.inc}

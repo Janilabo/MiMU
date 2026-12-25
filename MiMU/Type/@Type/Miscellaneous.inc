@@ -4,7 +4,8 @@ function Lefreq(const A, B, C: MType): MType; overload;
 function Mofreq(const A, B, C: MType): MType; overload;
 function Resift(const A, B, C: MType; const reference: MType): MType; overload;
 function Sift(const A, B, C: MType; const reference: MType): MType; overload;
-function Swap(var A, B: MType): Boolean; overload;
+function Barter(var A, B: MType): Boolean; overload;
+procedure Swap(var A, B: MType); overload;
 {$ENDIF}
 
 {$IFDEF HELPERS}
@@ -310,15 +311,29 @@ begin
 end;
 
 {==============================================================================]
-  <Swap>
+  <Barter>
   @action: Exchanges the values of two variables and returns whether an actual change took place.
   @note: The boolean result is True if the initial values were different, and False if they were already identical.
 [==============================================================================}
-function Swap(var A, B: MType): Boolean; overload;
+function Barter(var A, B: MType): Boolean; overload;
 var
   C: MType;
 begin
   Result := (A <> B);
+  C := A;
+  A := B;
+  B := C;
+end;
+
+{==============================================================================]
+  <Swap>
+  @action: Exchanges the values of two variables and returns whether an actual change took place.
+  @note: The boolean result is True if the initial values were different, and False if they were already identical.
+[==============================================================================}
+procedure Swap(var A, B: MType); overload;
+var
+  C: MType;
+begin
   C := A;
   A := B;
   B := C;

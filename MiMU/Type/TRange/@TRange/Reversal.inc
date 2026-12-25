@@ -119,7 +119,7 @@ end;
 [==============================================================================}
 function TRange.Reciproc: Boolean; overload;
 begin
-  Result := Swap(Self.start, Self.stop);
+  Result := Barter(Self.start, Self.stop);
 end;
 
 {==============================================================================]

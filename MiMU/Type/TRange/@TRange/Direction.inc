@@ -90,11 +90,11 @@ end;
   @action: Compares Self.stop to Self.start and returns the range direction sign (-1, 0, or 1).
   @note:  1  => ascending  (stop > start)
          -1  => descending (stop < start)
-          0  => degenerate (stop = start)
+		  0  => degenerate (stop = start)
 [==============================================================================}
 function TRange.Directa: Integer; overload;
 begin
-  Result := Self.stop.Compare(Self.start); 
+  Result := Self.stop.Compare(Self.start);
 end;
 
 {==============================================================================]
@@ -412,11 +412,10 @@ end;
            -2147483648 (Integer.MinValue) as a sentinel value.
   @note: Formula: Result = start + index * Stride
          TRange instances are inclusive and never empty.
-  @seealso: Stride
 [==============================================================================}
 function TRange.Step(const index: Integer): Integer; overload;
 begin
-  if (index < 0) or (index >= Self.Size) then
+  if ((index < 0) or (index >= Self.Size)) then
     Exit(-2147483648);
   Result := (Self.start + (index * Self.Stride));
 end;

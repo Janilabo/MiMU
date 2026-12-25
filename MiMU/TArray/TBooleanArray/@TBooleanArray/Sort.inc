@@ -26,9 +26,9 @@ begin
   if ((t = 0) or (t = s)) then
     Exit(Self.Cloned);
   if oAscending then
-    Result := (TBooleanArray.Falsex(s - t) + TBooleanArray.Truex(t))
+    Result := Join(TBooleanArray.Falsex(s - t), TBooleanArray.Truex(t))
   else
-    Result := (TBooleanArray.Truex(t) + TBooleanArray.Falsex(s - t));
+    Result := Join(TBooleanArray.Truex(t), TBooleanArray.Falsex(s - t));
 end;
 
 {==============================================================================]
