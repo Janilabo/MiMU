@@ -56,6 +56,8 @@ function Inc4(var A, B, C, D: MType; const N: MType = 1): MType; overload;
 function IncGet(var val: MType; const N: MType = 1): MType; overload;
 function IncGet(var val: MType; const B: Boolean; const N: MType = 1): MType; overload;
 
+function Pinch(var vInc, vDec: MType; const N: MType = 1): MType; overload;
+
 function X(var val: MType; const N: MType = 1): MType; overload;
 function X2(var val: MType; const N: MType = 1): MType; overload;
 function X3(var val: MType; const N: MType = 1): MType; overload;
@@ -719,6 +721,25 @@ begin
     val := (val + N);
   Result := val;
 end;
+
+{==============================================================================]
+  <Pinch>
+  @action: Moves vInc upward and vDec downward by N, returning their resulting
+           absolute distance.
+  @note: Mutates both parameters in place. Returns Abs(vInc - vDec) after
+         the step; if vInc crosses past vDec, the returned distance is still
+         non-negative. Default N is 1.
+[==============================================================================}
+function Pinch(var vInc, vDec: MType; const N: MType = 1): MType; overload;
+begin
+  vInc := (vInc + N);
+  vDec := (vDec - N);
+  if (vInc > vDec) then
+    Result := (vInc - vDec)
+  else
+    Result := (vDec - vInc);
+end;
+
 
 {==============================================================================]
   <X>

@@ -1,5 +1,6 @@
 {$IFDEF HELPERS}
 function BBox: TBox; overload;
+function BBoxed: TBox; overload;
 function Bordure: TBox; overload;
 function Boundaries: TBox; overload;
 function Boundify: TBox; overload;
@@ -32,10 +33,10 @@ function YRange: TRange; overload;
   @action: Computes the minimal bounding box (TBox) that encloses all points
            in the TPointArray. It calculates the minimum and maximum X and Y
            coordinates among the points to define the box.
-  @note:   - If the array is empty, the resulting TBox will be uninitialized.
-           - If the array has only one point, the bounding box will be a
-             degenerate box where X1=X2 and Y1=Y2.
-           - Uses pointer-based iteration for efficiency.
+  @note: - If the array is empty, the resulting TBox will be uninitialized.
+         - If the array has only one point, the bounding box will be a
+           degenerate box where X1=X2 and Y1=Y2.
+         - Uses pointer-based iteration for efficiency.
 [==============================================================================}
 function TPointArrayHelper.BBox: TBox; overload;
 var
@@ -66,6 +67,46 @@ begin
         Y2 := P^.Y;
       Inc(P);
     until (P = M);
+  end;
+end;
+
+{==============================================================================]
+  <BBoxed>
+  @action: Computes the minimal axis-aligned bounding box (TBox) enclosing all
+           points in the TPointArray.
+  @note: - Returns an inverted sentinel box (High(Integer), High(Integer),
+           Low(Integer), Low(Integer)) when Self is empty.
+         - For a single point, returns a degenerate box with X1 = X2 and
+           Y1 = Y2.
+         - Uses a PPoint pointer walk up to sentinel S = @Self[0] + Length.
+[==============================================================================}
+function TPointArrayHelper.BBoxed: TBox; overload;
+var
+  P, S: PPoint;
+  L: Integer;
+begin
+  L := Self.Length;
+  if (L = 0) then
+    Exit(TBox.Construct(High(Integer), High(Integer), Low(Integer), Low(Integer)));
+  P := @Self[0];
+  S := P;
+  Inc(S, L);
+  Result.X1 := P^.X;
+  Result.X2 := P^.X;
+  Result.Y1 := P^.Y;
+  Result.Y2 := P^.Y;
+  Inc(P);
+  while (P < S) do
+  begin
+    if (P^.X < Result.X1) then
+	  Result.X1 := P^.X
+	else if (P^.X > Result.X2) then
+	  Result.X2 := P^.X;
+    if (P^.Y < Result.Y1) then
+	  Result.Y1 := P^.Y
+	else if (P^.Y > Result.Y2) then
+	  Result.Y2 := P^.Y;
+    Inc(P);
   end;
 end;
 

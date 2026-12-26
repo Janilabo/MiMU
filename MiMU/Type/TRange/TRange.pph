@@ -66,3 +66,17 @@
 {$I @TRange/Terminal.inc}
 {$I @TRange/Transform.inc}
 {$I @TRange/Validation.inc}
+
+{$DEFINE TArr := TIntegerArray}{$I @TRange/Selector/Gathering.inc}{$I @TRange/Selector/Reversal.inc}
+{$DEFINE TArr := TDoubleArray}{$I @TRange/Selector/Gathering.inc}{$I @TRange/Selector/Reversal.inc}
+{$DEFINE TArr := TStringArray}{$I @TRange/Selector/Gathering.inc}{$I @TRange/Selector/Reversal.inc}
+{$DEFINE TArr := TCharArray}{$I @TRange/Selector/Gathering.inc}{$I @TRange/Selector/Reversal.inc}
+{$DEFINE TArr := TBooleanArray}{$I @TRange/Selector/Gathering.inc}{$I @TRange/Selector/Reversal.inc}
+{$DEFINE TArr := TPointArray}{$I @TRange/Selector/Gathering.inc}{$I @TRange/Selector/Reversal.inc}
+{$DEFINE TArr := TBoxArray}{$I @TRange/Selector/Gathering.inc}{$I @TRange/Selector/Reversal.inc}
+{$DEFINE TArr := TRangeArray}{$I @TRange/Selector/Gathering.inc}{$I @TRange/Selector/Reversal.inc}
+{$DEFINE TArr := TConnectionArray}{$I @TRange/Selector/Gathering.inc}{$I @TRange/Selector/Reversal.inc}
+{$DEFINE TArr := TCircleArray}{$I @TRange/Selector/Gathering.inc}{$I @TRange/Selector/Reversal.inc}
+{$DEFINE TArr := TTriangleArray}{$I @TRange/Selector/Gathering.inc}{$I @TRange/Selector/Reversal.inc}
+{$DEFINE TArr := TSegmentArray}{$I @TRange/Selector/Gathering.inc}{$I @TRange/Selector/Reversal.inc}
+{$DEFINE TArr := TInt64Array}{$I @TRange/Selector/Gathering.inc}{$I @TRange/Selector/Reversal.inc}

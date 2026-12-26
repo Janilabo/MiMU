@@ -1,6 +1,7 @@
 {$I @TArray/Access.inc}
 {$I @TArray/Add.inc}
 {$I @TArray/Admission.inc}
+{$I @TArray/Arrangement.inc}
 {$I @TArray/Bookends.inc}
 {$I @TArray/Clearing.inc}
 {$I @TArray/Cloning.inc}
@@ -99,6 +100,7 @@
 {$I @TArray/Sortable/Numeric/Analytics.inc}
 {$I @TArray/Sortable/Numeric/Bounding.inc}
 {$I @TArray/Sortable/Numeric/Cloning.inc}
+{$I @TArray/Sortable/Numeric/Copying.inc}
 {$I @TArray/Sortable/Numeric/Counting.inc}
 {$I @TArray/Sortable/Numeric/Deduplication.inc}
 {$I @TArray/Sortable/Numeric/Extrema.inc}

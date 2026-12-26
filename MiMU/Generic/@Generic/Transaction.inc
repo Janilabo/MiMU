@@ -8,6 +8,8 @@ generic function Arrange<T>(var A, B: T; const oAscending: Boolean = True): Bool
 generic function Arrange<T>(var A, B, C: T; const oAscending: Boolean = True): Boolean; overload;
 generic function Trade<T>(var A, B: T): Boolean; overload;
 generic function Switch<T>(var arr: array of T; const A, B: Integer): Boolean; overload;
+generic procedure Exchange<T>(var arr: array of T; const A, B: Integer); overload;
+generic procedure Exch<T>(var arr: array of T; const A, B: Integer); overload;
 {$ENDIF}
 
 {$IFDEF IMPLEMENTATION}
@@ -163,5 +165,49 @@ begin
   C := arr[A];
   arr[A] := arr[B];
   arr[B] := C;
+end;
+
+{==============================================================================]
+  <Exchange>
+  @action: Swaps the elements at indices A and B within arr in place.
+  @note: Silently does nothing when A = B or either index is out of bounds.
+[==============================================================================}
+generic procedure Exchange<T>(var arr: array of T; const A, B: Integer); overload;
+var
+  C: T;
+begin
+  if (A = B) or (A < 0) or (A > High(arr)) or (B < 0) or (B > High(arr)) then
+    Exit;
+  C := arr[A];
+  arr[A] := arr[B];
+  arr[B] := C;
+end;
+
+{==============================================================================]
+  <Exch>
+  @action: Swaps the elements at indices A and B in place by exchanging their
+           raw bytes.
+  @note: No-op if A = B or either index is outside [0, High(arr)]. Uses a
+         byte-by-byte PByte loop over SizeOf(T), which avoids allocations and
+         type-specific temp variables, but bypasses reference counting and
+         copy/move hooks—unsafe for managed types (strings, dynamic arrays,
+         interfaces, ARC records).
+[==============================================================================}
+generic procedure Exch<T>(var arr: array of T; const A, B: Integer); overload;
+var
+  p, q: PByte;
+  c: Byte;
+  i: Integer;
+begin
+  if ((A = B) or (A < 0) or (A > High(arr)) or (B < 0) or (B > High(arr))) then
+    Exit;
+  p := @arr[A];
+  q := @arr[B];
+  for i := 0 to (SizeOf(T) - 1) do
+  begin
+    c := p[i];
+    p[i] := q[i];
+    q[i] := c;
+  end;
 end;
 {$ENDIF}

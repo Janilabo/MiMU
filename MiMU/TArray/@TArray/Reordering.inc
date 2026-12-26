@@ -15,6 +15,7 @@ function Svvap(var target: MArray): MArray; overload;
 function Swapped(var target: MArray): Integer; overload;
 procedure Switch(const a, b: Integer); overload;
 function Trade(var b: MArray): Integer; overload;
+function Interchange(const A, B: Integer): Boolean; overload;
 function Troak(var target: MArray): MArray; overload;
 
 function Leftate(const k: Integer = 1): Boolean; overload;
@@ -371,6 +372,32 @@ begin
     b := a.Copy;
     SetLength(a, 0);
   end;
+end;
+
+{==============================================================================]
+  <Interchange>
+  @action: Swaps the elements at indices A and B in place and returns True
+           if the exchange succeeded.
+  @note: Returns False without modifying the array if A = B, the array is
+         empty, or either index is out of [0, Length - 1] bounds. Uses a
+         temporary trailing slot (SetLength to Length + 1, then back to
+         Length) to perform the swap, which may trigger reallocation.
+[==============================================================================}
+function MArrayHelper.Interchange(const A, B: Integer): Boolean; overload;
+var
+  l: Integer;
+begin
+  if (A = B) then
+    Exit(False);
+  l := Self.Length;
+  Result := ((l > 0) and (A > - 1) and (A < l) and (B > -1) and (B < l));
+  if not Result then
+    Exit;
+  SetLength(Self, (l + 1));
+  Self[l] := Self[A];
+  Self[A] := Self[B];
+  Self[B] := Self[l];
+  SetLength(Self, l);
 end;
 
 {==============================================================================]

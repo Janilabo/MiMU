@@ -13,6 +13,7 @@ function Shrunk(const val: Integer): TRange; overload;
 function Deflated(const N: Integer = 1): TRange; overload;
 function Inflated(const N: Integer = 1): TRange; overload;
 function Shrunken(const N: Integer = 1): TRange; overload;
+function Dilate(const N: Integer = 1): TRange; overload;
 {$ENDIF}
 
 {$IFDEF IMPLEMENTATION}
@@ -258,5 +259,22 @@ begin
       end;
     end;
   end;
-end; 
+end;
+
+{==============================================================================]
+  <Dilate>
+  @action: Returns a new range expanded outward (or contracted inward for
+           negative N) by N units on both ends while preserving direction.
+  @note: Non-mutating. For ascending ranges (start <= stop), computes
+         (start - N, stop + N); for descending ranges (start > stop),
+         negates the step to (start + N, stop - N) so expansion still
+         pushes the bounds apart. Default N is 1.
+[==============================================================================}
+function TRange.Dilate(const N: Integer = 1): TRange; overload;
+var
+  s: Integer;
+begin
+  s := (N * IfThen((Self.start > Self.stop), -1, 1));
+  Result := TRange.Construct((Self.start - s), (Self.stop + s));
+end;
 {$ENDIF}

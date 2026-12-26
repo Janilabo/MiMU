@@ -24,6 +24,7 @@ function Proversion: MArray; overload;
 function Selfie: MArray; overload;
 function Selfied: MArray; overload;
 function Twinned: MArray; overload;
+function Twin: MArray; overload;
 {$ENDIF}
 
 {$IFDEF IMPLEMENTATION}
@@ -470,5 +471,18 @@ begin
     Result[L] := Self[L];
     Result[R] := Self[R];
   end;
+end;
+
+{==============================================================================]
+  <Twin>
+  @action: Returns a detached copy of Self by gathering elements across
+           Self.Locale.
+  @note: Delegates to Self.Get(Self.Locale); uses index-gather indirection
+         rather than a direct block copy, so prefer Fresh/Plant for hot-path
+         cloning.
+[==============================================================================}
+function MArrayHelper.Twin: MArray; overload;
+begin
+  Result := Self.Get(Self.Locale);
 end;
 {$ENDIF}

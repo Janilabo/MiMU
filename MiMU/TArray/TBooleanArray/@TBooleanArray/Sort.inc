@@ -5,6 +5,8 @@ function Polarize(const oAscending: Boolean = True): Integer; overload;
 function Polarized(const oAscending: Boolean = True): TBooleanArray; overload;
 function Segregated(const oAscending: Boolean = True): TBooleanArray; overload;
 function Sunder(const oAscending: Boolean = True): Boolean; overload;
+function Sort(const oAscending: Boolean = True): Integer; overload;
+function Sorted(const oAscending: Boolean = True): TBooleanArray; overload;
 
 function Sortition(const oAscending: Boolean = True): TIntegerArray; overload;
 {$ENDIF}
@@ -208,5 +210,79 @@ begin
       Result[y.Increase] := i
     else
       Result[n.Increase] := i;
+end;
+
+{==============================================================================]
+  <Sort>
+  @action: Sorts Self in place according to oAscending (False before True when
+           ascending; True before False when descending).
+  @note: Uses counting sort via Self.Trueness with zero extra allocations;
+         returns immediately when fewer than 2 elements exist or all elements
+         are already identical.
+		 Returns Self.Length.
+[==============================================================================}
+function TBooleanArrayHelper.Sort(const oAscending: Boolean = True): Integer; overload;
+var
+  i, t: Integer;
+begin
+  Result := Self.Length;
+  if (Result < 2) then
+    Exit;
+  t := Self.Trueness;
+  if not ((t = 0) or (t = Result)) then
+  case oAscending of
+    True:
+    begin
+      for i := 0 to ((Result - t) - 1) do
+        Self[i] := False;
+      for i := (Result - t) to (Result - 1) do
+        Self[i] := True;
+    end;
+    False:
+    begin
+      for i := 0 to ((Result - t) - 1) do
+        Self[i] := True;
+      for i := (Result - t) to (Result - 1) do
+        Self[i] := False;
+    end;
+  end;
+end;
+
+
+{==============================================================================]
+  <Sorted>
+  @action: Returns a sorted copy of Self according to oAscending
+           (False before True when ascending; True before False when descending).
+  @note: Uses counting sort via Self.Trueness to avoid comparison overhead;
+         short-circuits with Self.Cloned when fewer than 2 elements exist or
+         all elements are identical.
+[==============================================================================}
+function TBooleanArrayHelper.Sorted(const oAscending: Boolean = True): TBooleanArray; overload;
+var
+  i, t, s: Integer;
+begin
+  s := Self.Length;
+  if (s < 2) then
+    Exit(Self.Cloned);
+  t := Self.Trueness;
+  if ((t = 0) or (t = s)) then
+    Exit(Self.Cloned);
+  SetLength(Result, s);
+  case oAscending of
+    True:
+	begin
+	  for i := 0 to ((s - t) - 1) do
+	    Result[i] := False;
+	  for i := (s - t) to (s - 1) do
+	    Result[i] := True;
+	end;
+	False:
+	begin
+	  for i := 0 to ((s - t) - 1) do
+	    Result[i] := True;
+	  for i := (s - t) to (s - 1) do
+	    Result[i] := False;
+	end;
+  end;
 end;
 {$ENDIF}

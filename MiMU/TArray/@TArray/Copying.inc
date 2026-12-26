@@ -338,18 +338,15 @@ end;
   <Piece>
   @action: Returns a new MArray containing the slice of Self specified by
            sIndexes, reversing the order when sIndexes is descending.
-  @note: Uses Copy with sIndexes.Size elements; copies from
+  @note: Uses System.Copy with sIndexes.Size elements; copies from
          sIndexes.start when Asceal is True, or from sIndexes.stop and applies
          Reversed when False.
 [==============================================================================}
 function MArrayHelper.Piece(const sIndexes: TRange): MArray; overload;
-var
-  s: Integer;
 begin
-  s := Result.SetSize(sIndexes.Size);
-  Move(Self[sIndexes.Minimum], Result[0], (s * SizeOf(MType)));
-  if sIndexes.Descending then
-    Result.Reverse;
+  if sIndexes.Asceal then
+    Exit(Self.Copy(sIndexes.start, sIndexes.Size));
+  Result := Self.Copy(sIndexes.stop, sIndexes.Size).Reversed;
 end;
 
 {==============================================================================]

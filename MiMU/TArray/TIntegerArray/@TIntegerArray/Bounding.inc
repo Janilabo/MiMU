@@ -3,6 +3,7 @@ function Boundaries: TRange;
 function BoundingRange: TRange;
 function Bounds: TRange; overload;
 function Bounds(var aSize: Integer): TRange; overload;
+function Boundz: TRange; overload;
 function BRange: TRange; overload;
 function Coverage: TRange;
 function Extent: TRange;
@@ -78,6 +79,61 @@ begin
       Result.Create(-2147483648, -2147483648);
       aSize := 0;
     end;
+  end;
+end;
+
+{==============================================================================]
+  <Boundz>
+  @action: Returns the minimum and maximum values of the array as a TRange.
+  @note: Uses pointer-based pairwise min/max scanning to reduce comparisons to
+         roughly 1.5x the length; returns an inverted sentinel range
+         (High(Integer) .. Low(Integer)) when the array is empty.
+[==============================================================================}
+function TIntegerArrayHelper.Boundz: TRange; overload;
+var
+  P, S: PInteger;
+  L, a, b: Integer;
+begin
+  L := Self.Length;
+  if (L = 0) then
+    Exit(TRange.Construct(High(Integer), Low(Integer)));
+  P := @Self[0];
+  if ((L and 1) = 1) then
+  begin
+    Result.start := P^;
+    Result.stop := P^;
+    Inc(P);
+  end else
+  begin
+    a := P^;
+    Inc(P);
+    b := P^;
+    Inc(P);
+    if (a <= b) then
+      Result := TRange.Construct(a, b)
+    else
+      Result := TRange.Construct(b, a);
+  end;
+  S := @Self[0];
+  Inc(S, L);
+  while (P < S) do
+  begin
+    a := P^;
+    b := P[1];
+    if (a <= b) then
+    begin
+      if (a < Result.start) then
+        Result.start := a;
+      if (b > Result.stop) then
+        Result.stop := b;
+    end else
+    begin
+      if (b < Result.start) then
+        Result.start := b;
+      if (a > Result.stop) then
+        Result.stop := a;
+    end;
+    Inc(P, 2);
   end;
 end;
 

@@ -66,6 +66,7 @@ function Turn: Integer; overload;
 function Turn(const rIndexes: TRange): Integer; overload;
 function Turned: MArray; overload;
 function Upend: Integer; overload;
+function Upended: MArray; overload;
 {$ENDIF}
 
 {$IFDEF IMPLEMENTATION}
@@ -1512,5 +1513,16 @@ begin
   Result := ((h.Assign(High(Self)) + 1) div 2);
   for i := 0 to (Result - 1) do
     Swap(Self[i], Self[h - i]);
+end;
+
+{==============================================================================]
+  <Upended>
+  @action: Returns a new array containing the elements of Self in reverse order.
+  @note: Delegates to Self.Get(Self.Locale.Reversed); uses indirect gather
+         indexing via the reversed index sequence and allocates a fresh array.
+[==============================================================================}
+function MArrayHelper.Upended: MArray; overload;
+begin
+  Result := Self.Get(Self.Locale.Reversed);
 end;
 {$ENDIF}
