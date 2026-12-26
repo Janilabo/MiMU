@@ -270,7 +270,10 @@ begin
     P := L;
     j := (i - 1);
     while (j >= P) do
-      Self[j + 1] := Self[j.Decrease];
+	begin
+      Self[j + 1] := Self[j];
+      Dec(j);
+    end;
     Self[P] := s;
   end;
 end;
@@ -310,7 +313,10 @@ begin
     P := L;
     j := (i - 1);
     while (j >= P) do
-      Result[j + 1] := Result[j.Decrease];
+	begin
+      Result[j + 1] := Result[j];
+	  Dec(j);
+	end;
     Result[P] := s;
   end;
 end;

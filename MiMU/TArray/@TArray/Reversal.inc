@@ -753,7 +753,8 @@ begin
     Self[i] := Result[j];
     Self[j] := Result[i];
   end;
-  Result[d] := Self[d];
+  if s.Odd then
+    Result[d] := Self[d];
 end;
 
 {==============================================================================]

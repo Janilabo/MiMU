@@ -176,7 +176,7 @@ generic procedure Exchange<T>(var arr: array of T; const A, B: Integer); overloa
 var
   C: T;
 begin
-  if (A = B) or (A < 0) or (A > High(arr)) or (B < 0) or (B > High(arr)) then
+  if ((A = B) or (A < 0) or (A > High(arr)) or (B < 0) or (B > High(arr))) then
     Exit;
   C := arr[A];
   arr[A] := arr[B];

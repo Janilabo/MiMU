@@ -110,7 +110,7 @@ begin
   for i := 0 to m.Alloc(s) do
     if not m[i] then
       for j := i to (s - 1) do
-        if Self[j] = Self[i] then
+        if (Self[j] = Self[i]) then
         begin
           Result[c] := Self[j];
           m[j] := True;

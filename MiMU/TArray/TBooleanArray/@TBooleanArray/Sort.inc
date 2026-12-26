@@ -240,14 +240,13 @@ begin
     end;
     False:
     begin
-      for i := 0 to ((Result - t) - 1) do
+      for i := 0 to (t - 1) do
         Self[i] := True;
-      for i := (Result - t) to (Result - 1) do
+      for i := t to (Result - 1) do
         Self[i] := False;
     end;
   end;
 end;
-
 
 {==============================================================================]
   <Sorted>
@@ -270,19 +269,19 @@ begin
   SetLength(Result, s);
   case oAscending of
     True:
-	begin
-	  for i := 0 to ((s - t) - 1) do
-	    Result[i] := False;
-	  for i := (s - t) to (s - 1) do
-	    Result[i] := True;
-	end;
-	False:
-	begin
-	  for i := 0 to ((s - t) - 1) do
-	    Result[i] := True;
-	  for i := (s - t) to (s - 1) do
-	    Result[i] := False;
-	end;
+    begin
+      for i := 0 to ((s - t) - 1) do
+        Result[i] := False;
+      for i := (s - t) to (s - 1) do
+        Result[i] := True;
+    end;
+    False:
+    begin
+      for i := 0 to (t - 1) do
+        Result[i] := True;
+      for i := t to (s - 1) do
+        Result[i] := False;
+    end;
   end;
 end;
 {$ENDIF}

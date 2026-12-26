@@ -44,6 +44,7 @@ var
       l[index] := NOISED;
       Exit;
     end;
+	l[index] := (c + 1);
     for i := 0 to High(r) do
       l[r[i]] := (c + 1);
     i := -1;
@@ -52,7 +53,7 @@ var
       n := RegionQuery(r[i]);
       if (n.Size >= minPts) then
       for j := 0 to High(n) do
-        if l[n[j]] in [UNVISITED, NOISED] then
+        if ((l[n[j]] = UNVISITED) or (l[n[j]] = NOISED)) then
         begin
           if (l[n[j]] = UNVISITED) then
             r.Supply(n[j]);
@@ -129,6 +130,7 @@ var
       l[index] := NOISED;
       Exit;
     end;
+	l[index] := (c + 1);
     for i := 0 to High(r) do
       l[r[i]] := (c + 1);
     i := -1;
@@ -137,7 +139,7 @@ var
       n := RegionQuery(r[i]);
       if (n.Size >= minPts) then
       for j := 0 to High(n) do
-        if l[n[j]] in [UNVISITED, NOISED] then
+        if ((l[n[j]] = UNVISITED) or (l[n[j]] = NOISED)) then
         begin
           if (l[n[j]] = UNVISITED) then
             r.Supply(n[j]);
