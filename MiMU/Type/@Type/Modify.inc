@@ -7,6 +7,10 @@ function IO(const input: MType): MType; overload;
 function SetIf(const condition: Boolean; const val: MType): MType; overload;
 function TradeIf(const condition: Boolean; const new: MType): MType; overload;
 function Xchange(const target: MType): MType; overload;
+function ReplaceIf(const sCurrent, sReplacement: MType): Boolean; overload;
+function ReplaceIf(const sCurrent: MArray; const sReplacement: MType): Boolean; overload;
+function Substitute(const sCurrent, sReplacement: MType): MType; overload;
+function Substitute(const sCurrent: MArray; const sReplacement: MType): MType; overload;
 {$ENDIF}
 
 {$IFDEF IMPLEMENTATION}
@@ -124,5 +128,55 @@ function MTypeHelper.Xchange(const target: MType): MType; overload;
 begin
   Result := Self;
   Self := target;
+end;
+
+{==============================================================================]
+  <ReplaceIf>
+  @action: Replaces Self with sReplacement when Self equals sCurrent.
+  @note: Returns True if replaced, False otherwise; non-atomic.
+[==============================================================================}
+function MTypeHelper.ReplaceIf(const sCurrent, sReplacement: MType): Boolean; overload;
+begin
+  Result := (Self = sCurrent);
+  if Result then
+    Self := sReplacement;
+end;
+
+{==============================================================================]
+  <ReplaceIf>
+  @action: Replaces Self with sReplacement when Self is contained in sExpectedSet.
+  @note: Returns True if replaced, False otherwise; non-atomic; requires MArray.Contains.
+[==============================================================================}
+function MTypeHelper.ReplaceIf(const sCurrent: MArray; const sReplacement: MType): Boolean; overload;
+begin
+  Result := sCurrent.Contains(Self);
+  if Result then
+    Self := sReplacement;
+end;
+
+{==============================================================================]
+  <Substitute>
+  @action: Returns sReplacement if Self equals sCurrent; otherwise returns Self.
+  @note: Pure/non-mutating; does not modify Self; safe on rvalues.
+[==============================================================================}
+function MTypeHelper.Substitute(const sCurrent, sReplacement: MType): MType; overload;
+begin
+  if (Self = sCurrent) then
+    Result := sReplacement
+  else
+    Result := Self;
+end;
+
+{==============================================================================]
+  <Substitute>
+  @action: Returns sReplacement if sCurrent contains Self; otherwise returns Self.
+  @note: Pure/non-mutating; sCurrent acts as the match set (rename to sAllowed/sExpected if preferred).
+[==============================================================================}
+function MTypeHelper.Substitute(const sCurrent: MArray; const sReplacement: MType): MType; overload;
+begin
+  if sCurrent.Contains(Self) then
+    Result := sReplacement
+  else
+    Result := Self;
 end;
 {$ENDIF}

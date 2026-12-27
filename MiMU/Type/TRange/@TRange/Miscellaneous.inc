@@ -166,27 +166,43 @@ end;
 
 {==============================================================================]
   <Stippled>
-  @action: Materializes the range into a standard sequential array.
-  @note: 
-    - Logic: Employs a non-linear "dot-filling" strategy. It utilizes a 
-      congruential mapping (((i * 7) + 1) mod s) to determine the write 
-      destination.
-    - Semantic: Like a pointillist painting, the range is "stippled" into 
-      memory. The indices are visited in a pseudo-random order, yet the 
-      final array is perfectly ordered.
-    - Purpose: Demonstrates index-value independence and tests cache 
-      performance under non-sequential write patterns.
+  @action: Returns every integer in the range, from start to stop, writing the
+           elements in a scattered order.
+  @note: - Logic: Employs a non-linear "dot-filling" strategy, using the
+           congruential mapping (((i * j) + 1) mod s) to determine the write
+           destination. j is the first number from 7 upwards that is coprime
+           with s (found by the Euclidean algorithm), so every slot is written
+           exactly once.
+         - Semantic: Like a pointillist painting, the range is "stippled" into
+           memory. The indices are visited in a scattered order, yet the
+           final array is perfectly ordered.
+         - Purpose: Demonstrates index-value independence and tests cache
+           performance under non-sequential write patterns.
+         - Limit: (i * j) is evaluated as an Integer, so very large ranges
+           (roughly 300 million elements and up) can overflow.
 [==============================================================================}
 function TRange.Stippled: TIntegerArray; overload;
 var
-  i, r, s, d: Integer;
+  i, r, s, d, j, x, y, t: Integer;
 begin
-  s := Self.Size;
-  SetLength(Result, s);
+  s := Result.SetSize(Self.Size);
   d := Self.Direction;
+  j := 7;
+  repeat
+    x := j;
+    y := s;
+    while (y <> 0) do
+    begin
+      t := (x mod y);
+      x := y;
+      y := t;
+    end;
+    if (x <> 1) then
+      Inc(j);
+  until (x = 1);
   for i := 0 to (s - 1) do
   begin
-    r := (((i * 7) + 1) mod s);
+    r := (((i * j) + 1) mod s);
     Result[r] := (Self.start + (r * d));
   end;
 end;

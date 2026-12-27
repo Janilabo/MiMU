@@ -2152,7 +2152,7 @@ var
 begin
   Result := [];
   v := Self.start;
-  d := Self.Direction;
+  d := Self.Direction.Substitute(0, 1);
   while (v <> (Self.stop + d)) do
     Insert(v.Increase(d), Result, Result.Length);
 end;
@@ -4110,6 +4110,7 @@ end;
 function TRange.Staged: TIntegerArray; overload;
 begin
   Result.Create(Self.Size, Self.stop);
+  if (Self.start <> Self.stop) then
   case Self.Asceal of
     True:
     while (Result[0].Decrement > Self.start) do

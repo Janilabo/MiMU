@@ -130,7 +130,7 @@ begin
     Exit(-1);
   r := x.Normalize;
   s.Create(0, High(Self));
-  if TRange.Construct(Self[0], Self[s.stop]).Contains(r) then
+  if TRange.Construct(Self[0], Self[s.stop]).Overlap(r) then
   while (s.start <= s.stop) do
   begin
     M := s.Pivot;
@@ -164,7 +164,7 @@ begin
     Exit(-1);
   r := x.Normalize;
   s.Create(0, High(Self));
-  if TRange.Construct(Self[0], Self[s.stop]).Contains(r) then
+  if TRange.Construct(Self[0], Self[s.stop]).Overlap(r) then
   while (s.start <= s.stop) do
   begin
     M := s.Pivot;

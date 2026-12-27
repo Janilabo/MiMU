@@ -307,6 +307,8 @@ begin
     end else
       R.stop := (M - 1);
   end;
+  if (L = -1) then
+    Exit(0);
   Result := ((L - F) + 1);
 end;
 

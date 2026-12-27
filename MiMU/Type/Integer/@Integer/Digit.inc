@@ -89,8 +89,11 @@ begin
   s := Abs(Self);
   Result := 1;
   m := 1;
-  while ((Result < 10) and (s >= m.X(10))) do
+  while ((Result < 10) and (s >= (m * 10))) do
+  begin
+    m := (m * 10);
     Inc(Result);
+  end;
 end;
 
 {==============================================================================]

@@ -7,7 +7,7 @@ function IsUnique: Boolean; overload;
 function Pure(const allowed: MArray): Boolean; overload;
 function Unial: Boolean; overload;
 function Unicity: Boolean; overload;
-function Uniqular: Boolean; overload;
+function Unrepeated: Boolean; overload;
 {$ENDIF}
 
 {$IFDEF IMPLEMENTATION}
@@ -235,7 +235,7 @@ begin
 end;
 
 {==============================================================================]
-  <Uniqular>
+  <Unrepeated>
   @action: Returns True if no two elements in the array are equal to one
            another; False if any duplicate value exists.
   @note: Ordered-only tier. Builds a sorted array incrementally via
@@ -245,7 +245,7 @@ end;
          or post-hoc adjacency scan — the uniqueness check and the sort
          happen in the same operation.
 [==============================================================================}
-function MArrayHelper.Uniqular: Boolean; overload;
+function MArrayHelper.Unrepeated: Boolean; overload;
 var
   s: MArray;
   i: Integer;

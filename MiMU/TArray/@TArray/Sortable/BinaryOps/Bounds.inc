@@ -912,7 +912,7 @@ begin
   while (R < S) do
   begin
     M := ((R + S) shr 1);
-    if ((Self[M] < target) = oAscending) then
+    if ((oAscending and (Self[M] < target)) or ((not oAscending) and (Self[M] > target))) then
       R := (M + 1)
     else
       S := M;
@@ -1939,7 +1939,7 @@ begin
   while (R < S) do
   begin
     M := ((R + S) shr 1);
-    if ((Self[M] <= target) = oAscending) then
+    if ((oAscending and (Self[M] <= target)) or ((not oAscending) and (Self[M] >= target))) then
       R := (M + 1)
     else
       S := M;
