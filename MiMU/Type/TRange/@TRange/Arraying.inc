@@ -850,7 +850,7 @@ var
   r, d: Integer;
 begin
   Result := [];
-  d := Self.Direction.Substitute(0, 1);
+  d := Self.Direction.Enacted(0, 1);
   r := Self.stop;
   repeat
     Result.Supply(r.Decrease(d));
@@ -894,7 +894,7 @@ var
   r, d: Integer;
 begin
   Result := [];
-  d := Self.Direction.Substitute(0, 1);
+  d := Self.Direction.Enacted(0, 1);
   r := Self.start;
   repeat
     Result.Supply(r.Increase(d));

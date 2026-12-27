@@ -926,41 +926,36 @@ end;
   <Clusters>
   @action: Group points in the array into clusters based on a distance threshold.
   @note: Uses a breadth-first region-growing approach.
-         Each cluster contains points whose pairwise distances are within radius.
-         Uses the provided distance function.
+         Connected components are formed transitively across neighbors within
+         `radius` using the provided distance function.
 [==============================================================================}
 function TPointArrayHelper.Clusters(const radius: Double; const distFunc: TDistance): T2DPointArray; overload;
 var
-  i, w, h, e, v, z, r, n, t, x, y: Integer;
+  i, w, h, v, z, r, n, t, x, y: Integer;
   c: T2DIntegerArray;
-  s: T2DBooleanArray;
   q: TPointArray;
   b, f: TBox;
   g, k, u: TPoint;
-  a: Boolean;
   l: TRange;
-  d, m, o: Double;
+  d, m: Double;
 begin
-  z := Self.Size;
+  z := Self.Length;
   case z of
     0: Exit([]);
-    1: ExiT([Self]);
+    1: Exit([Self]);
   end;
   SetLength(Result, 0);
   b := Self.Bounds(w, h);
   c := T2D.Create(0, w, h);
-  s := T2D.Create(False, w, h);
   for i := 0 to High(Self) do
     Inc(c[Self[i].X - b.X1][Self[i].Y - b.Y1]);
   SetLength(q, z);
   d := Max(radius, 0);
-  o := (d * d);
   m := Min(d, Max(w, h));
   r := 0;
-  e := 0;
   for i := 0 to (z - 1) do
   begin
-    g:= Point((Self[i].X - b.X1), (Self[i].Y - b.Y1));
+    g := Point((Self[i].X - b.X1), (Self[i].Y - b.Y1));
     if (c[g.X][g.Y] <= 0) then
       Continue;
     n := c[g.X][g.Y];
@@ -968,8 +963,6 @@ begin
     SetLength(Result[r], n);
     for v := 0 to (n - 1) do
       Result[r][v] := Self[i];
-    if (e.Increment(n) > (z - 1)) then
-      Exit;
     l.Create(0);
     q[l.stop.Increase] := Result[r][0];
     c[g.X][g.Y] := 0;
@@ -978,31 +971,22 @@ begin
       k := q[l.start.Increase];
       f := k.Boxed(Ceil(m)).Clamp(b);
       for y := f.Y1 to f.Y2 do
-      begin
-        if s[f.X2 - b.X1][y - b.Y1] then
-          Continue;
-        a := True;
         for x := f.X1 to f.X2 do
         begin
           u := Point((x - b.X1), (y - b.Y1));
-          if not (c[u.X][u.Y] > 0) then
+          if (c[u.X][u.Y] <= 0) then
             Continue;
-          if k.Within(Point(x, y), o, distFunc) then
+          if k.Within(Point(x, y), d, distFunc) then
           begin
+            n := c[u.X][u.Y];
             t := Result[r].Size;
-            SetLength(Result[r], (t + c[u.X][u.Y]));
-            for v := 0 to (c[u.X][u.Y] - 1) do
+            SetLength(Result[r], (t + n));
+            for v := 0 to (n - 1) do
               Result[r][t + v] := Point(x, y);
             q[l.stop.Increase] := Result[r][t];
-            if (e.Increment(c[u.X][u.Y]) > (z - 1)) then
-              Exit;
             c[u.X][u.Y] := 0;
-          end else
-            a := False;
+          end;
         end;
-        if a then
-          s[f.X2 - b.X1][y - b.Y1] := True;
-      end;
     end;
     Inc(r);
   end;
@@ -1016,38 +1000,34 @@ end;
 {==============================================================================]
   <Clusters>
   @action: Group points in the array into rectangular clusters based on X and Y radii.
-  @note: Clustering is anisotropic — points are grouped if their |ΔX| ≤ xRadius and |ΔY| ≤ yRadius.
-         No distance function is used.
+  @note: Clustering is anisotropic — points are grouped transitively if their
+         adjacent |ΔX| ≤ xRadius and |ΔY| ≤ yRadius. No distance function is used.
 [==============================================================================}
 function TPointArrayHelper.Clusters(const xRadius, yRadius: Integer): T2DPointArray; overload;
 var
-  i, w, h, e, v, z, r, n, t, x, y: Integer;
+  i, w, h, v, z, r, n, t, x, y: Integer;
   c: T2DIntegerArray;
-  s: T2DBooleanArray;
   q: TPointArray;
   b, f: TBox;
   g, k, u, m: TPoint;
-  a: Boolean;
   l: TRange;
 begin
-  z := Self.Size;
+  z := Self.Length;
   case z of
     0: Exit([]);
-    1: ExiT([Self]);
+    1: Exit([Self]);
   end;
   SetLength(Result, 0);
   b := Self.Bounds(w, h);
   c := T2D.Create(0, w, h);
-  s := T2D.Create(False, w, h);
   for i := 0 to High(Self) do
     Inc(c[Self[i].X - b.X1][Self[i].Y - b.Y1]);
   SetLength(q, z);
   m := Point(Min(Max(0, xRadius), w), Min(Max(0, yRadius), h));
   r := 0;
-  e := 0;
   for i := 0 to (z - 1) do
   begin
-    g:= Point((Self[i].X - b.X1), (Self[i].Y - b.Y1));
+    g := Point((Self[i].X - b.X1), (Self[i].Y - b.Y1));
     if (c[g.X][g.Y] <= 0) then
       Continue;
     n := c[g.X][g.Y];
@@ -1055,8 +1035,6 @@ begin
     SetLength(Result[r], n);
     for v := 0 to (n - 1) do
       Result[r][v] := Self[i];
-    if (e.Increment(n) > (z - 1)) then
-      Exit;
     l.Create(0);
     q[l.stop.Increase] := Result[r][0];
     c[g.X][g.Y] := 0;
@@ -1065,35 +1043,27 @@ begin
       k := q[l.start.Increase];
       f := k.Boxed(Max(m.X, m.Y)).Clamp(b);
       for y := f.Y1 to f.Y2 do
-      begin
-        if s[f.X2 - b.X1][y - b.Y1] then
-          Continue;
-        a := True;
         for x := f.X1 to f.X2 do
         begin
           u := Point((x - b.X1), (y - b.Y1));
-          if not (c[u.X][u.Y] > 0) then
+          if (c[u.X][u.Y] <= 0) then
             Continue;
           if k.Within(Point(x, y), m.X, m.Y) then
           begin
+            n := c[u.X][u.Y];
             t := Result[r].Size;
-            SetLength(Result[r], (t + c[u.X][u.Y]));
-            for v := 0 to (c[u.X][u.Y] - 1) do
+            SetLength(Result[r], (t + n));
+            for v := 0 to (n - 1) do
               Result[r][t + v] := Point(x, y);
             q[l.stop.Increase] := Result[r][t];
-            if (e.Increment(c[u.X][u.Y]) > (z - 1)) then
-              Exit;
             c[u.X][u.Y] := 0;
-          end else
-            a := False;
+          end;
         end;
-        if a then
-          s[f.X2 - b.X1][y - b.Y1] := True;
-      end;
     end;
     Inc(r);
   end;
 end;
+
 
 {==============================================================================]
   <Clusterum>

@@ -2152,7 +2152,7 @@ var
 begin
   Result := [];
   v := Self.start;
-  d := Self.Direction.Substitute(0, 1);
+  d := Self.Direction.Enacted(0, 1);
   while (v <> (Self.stop + d)) do
     Insert(v.Increase(d), Result, Result.Length);
 end;
