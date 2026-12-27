@@ -1,3 +1,4 @@
+{$IFDEF Rigged}
 {$I @TArray/Access.inc}
 {$I @TArray/Add.inc}
 {$I @TArray/Admission.inc}
@@ -159,4 +160,5 @@
 
 {$I @TArray/Sortable/BinaryOps/TBinarySearch/Bounds.inc}
 {$I @TArray/Sortable/BinaryOps/TBinarySearch/Search.inc}
+{$ENDIF}
 {$ENDIF}

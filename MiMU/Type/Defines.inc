@@ -8,6 +8,7 @@
   {$DEFINE M2DArrayHelper := T2DInt64ArrayHelper}
   {$DEFINE MPointer := PInt64}
   {$DEFINE Sortable}
+  {$DEFINE Rigged}
 {$ENDIF}
 
 {$IFDEF Integer}
@@ -20,6 +21,7 @@
   {$DEFINE M2DArrayHelper := T2DIntegerArrayHelper}
   {$DEFINE MPointer := PInteger}
   {$DEFINE Sortable}
+  {$DEFINE Rigged}
 {$ENDIF}
 
 {$IFDEF Double}
@@ -32,6 +34,7 @@
   {$DEFINE M2DArrayHelper := T2DDoubleArrayHelper}
   {$DEFINE MPointer := PDouble}
   {$DEFINE Sortable}
+  {$DEFINE Rigged}
 {$ENDIF}
 
 {$IFDEF string}
@@ -44,6 +47,7 @@
   {$DEFINE M2DArrayHelper := T2DStringArrayHelper}
   {$DEFINE MPointer := PString}
   {$DEFINE Sortable}
+  {$DEFINE Rigged}
 {$ENDIF}
 
 {$IFDEF Char}
@@ -56,6 +60,7 @@
   {$DEFINE M2DArrayHelper := T2DCharArrayHelper}
   {$DEFINE MPointer := PChar}
   {$DEFINE Sortable}
+  {$DEFINE Rigged}
 {$ENDIF}
 
 {$IFDEF Boolean}
@@ -68,6 +73,7 @@
   {$DEFINE M2DArrayHelper := T2DBooleanArrayHelper}
   {$DEFINE MPointer := PBoolean}
   {$UNDEF Sortable}
+  {$DEFINE Rigged}
 {$ENDIF}
 
 {$IFDEF TPoint}
@@ -82,6 +88,7 @@
   {$DEFINE FType := Integer}
   {$DEFINE FArray := TIntegerArray}
   {$DEFINE Sortable}
+  {$DEFINE Rigged}
 {$ENDIF}
 
 {$IFDEF TBox}
@@ -96,6 +103,7 @@
   {$DEFINE FType := Integer}
   {$DEFINE FArray := TIntegerArray}
   {$UNDEF Sortable}
+  {$DEFINE Rigged}
 {$ENDIF}
 
 {$IFDEF TRange}
@@ -110,6 +118,7 @@
   {$DEFINE FType := Integer}
   {$DEFINE FArray := TIntegerArray}
   {$UNDEF Sortable}
+  {$DEFINE Rigged}
 {$ENDIF}
 
 {$IFDEF TConnection}
@@ -122,6 +131,7 @@
   {$DEFINE M2DArrayHelper := T2DConnectionArrayHelper}
   {$DEFINE MPointer := PConnection}
   {$UNDEF Sortable}
+  {$UNDEF Rigged}
 {$ENDIF}
 
 {$IFDEF TCircle}
@@ -134,6 +144,7 @@
   {$DEFINE M2DArrayHelper := T2DCircleArrayHelper}
   {$DEFINE MPointer := PCircle}
   {$UNDEF Sortable}
+  {$UNDEF Rigged}
 {$ENDIF}
 
 {$IFDEF TTriangle}
@@ -146,6 +157,7 @@
   {$DEFINE M2DArrayHelper := T2DTriangleArrayHelper}
   {$DEFINE MPointer := PTriangle}
   {$UNDEF Sortable}
+  {$UNDEF Rigged}
 {$ENDIF}
 
 {$IFDEF TSegment}
@@ -158,6 +170,7 @@
   {$DEFINE M2DArrayHelper := T2DSegmentArrayHelper}
   {$DEFINE MPointer := PSegment}
   {$UNDEF Sortable}
+  {$UNDEF Rigged}
 {$ENDIF}
 
 {$DEFINE MPredicate := specialize TPredicate<MType>}

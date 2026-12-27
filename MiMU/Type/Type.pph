@@ -1,3 +1,4 @@
+{$IFDEF Rigged}
 {$I @Type/Arrays.inc}
 {$I @Type/Counting.inc}
 {$I @Type/Logic.inc}
@@ -32,5 +33,6 @@
 {$I @Type/Sortable/Numeric/Sort.inc}
 {$I @Type/Sortable/Numeric/Transform.inc}
 {$I @Type/Sortable/Numeric/Validation.inc}
+{$ENDIF}
 {$ENDIF}
 {$ENDIF}

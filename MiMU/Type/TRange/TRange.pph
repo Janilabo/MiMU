@@ -75,8 +75,4 @@
 {$DEFINE TArr := TPointArray}{$I @TRange/Selector/Gathering.inc}{$I @TRange/Selector/Reversal.inc}
 {$DEFINE TArr := TBoxArray}{$I @TRange/Selector/Gathering.inc}{$I @TRange/Selector/Reversal.inc}
 {$DEFINE TArr := TRangeArray}{$I @TRange/Selector/Gathering.inc}{$I @TRange/Selector/Reversal.inc}
-{$DEFINE TArr := TConnectionArray}{$I @TRange/Selector/Gathering.inc}{$I @TRange/Selector/Reversal.inc}
-{$DEFINE TArr := TCircleArray}{$I @TRange/Selector/Gathering.inc}{$I @TRange/Selector/Reversal.inc}
-{$DEFINE TArr := TTriangleArray}{$I @TRange/Selector/Gathering.inc}{$I @TRange/Selector/Reversal.inc}
-{$DEFINE TArr := TSegmentArray}{$I @TRange/Selector/Gathering.inc}{$I @TRange/Selector/Reversal.inc}
 {$DEFINE TArr := TInt64Array}{$I @TRange/Selector/Gathering.inc}{$I @TRange/Selector/Reversal.inc}

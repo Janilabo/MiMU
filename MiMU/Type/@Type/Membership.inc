@@ -7,6 +7,7 @@ function Amongst(const items: MArray): Boolean; overload;
 function Amongst(const A, B: MType): Boolean; overload;
 function Amongst(const A, B, C: MType): Boolean; overload;
 function Amongst(const A, B, C, D: MType): Boolean; overload;
+function IsAnyOf(const sAllowed: MArray): Boolean; overload;
 {$ENDIF}
 
 {$IFDEF IMPLEMENTATION}
@@ -118,4 +119,14 @@ begin
     i := (i - specialize Iff<Integer>((Self = items[i]), 2147483647, 1));
   Result := (i < -1);
 end;
+
+{==============================================================================]
+  <IsAnyOf>
+  @action: Returns True if Self is contained in sAllowed.
+  @note: Pure/non-mutating; safe on rvalues; requires MArray.Contains.
+[==============================================================================}
+function MTypeHelper.IsAnyOf(const sAllowed: MArray): Boolean; overload;
+begin
+  Result := sAllowed.Contains(Self);
+end; 
 {$ENDIF}

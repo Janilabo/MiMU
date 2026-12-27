@@ -38,7 +38,7 @@ var
 begin
   s := IfThen((Self.start > Self.stop), -1, 1);
   l := -1;
-  r := Result.SetSize(Self.Size);;
+  r := Result.SetSize(Self.Size);
   while (l.Increment <= r.Decrement) do
   begin
     Result[l] := source[Self.start + (l * s)];

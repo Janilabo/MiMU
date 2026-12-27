@@ -1,8 +1,8 @@
-{$IFDEF OPERATORS}
+{$IF DEFINED(RIGGED) AND DEFINED(OPERATORS)}
 operator ><(const A, B: MArray): MArray;
 {$ENDIF}
 
-{$IFDEF IMPLEMENTATION}
+{$IF DEFINED(RIGGED) AND DEFINED(IMPLEMENTATION)}
 operator ><(const A, B: MArray): MArray;
 var
   i: MType;
