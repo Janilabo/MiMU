@@ -196,7 +196,7 @@ function TBox.Size: Integer; overload;
 var
   w, h: Integer;
 begin
-  Result := Self.Size(w, h);
+  Result := (((Self.X2 - Self.X1) + 1) * ((Self.Y2 - Self.Y1) + 1));
 end;
 
 {==============================================================================]

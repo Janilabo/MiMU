@@ -7,6 +7,7 @@ function Sizem: Int64; overload;
 function Sizery: Int64; overload;
 function Sizid: Int64; overload;
 function Sizing: Int64; overload;
+function Sizing(var sSizes: TIntegerArray): Int64; overload;
 function Sizes: TIntegerArray; overload;
 {$ENDIF}
 
@@ -165,6 +166,23 @@ begin
   Result := 0;
   for i := 0 to High(Self) do
     Inc(Result, Self[i].Size);
+end;
+
+{==============================================================================]
+  <Sizing>
+  @action: Computes each range's size into sSizes and returns their total sum.
+  @note: No overlap deduplication.
+[==============================================================================}
+function TRangeArrayHelper.Sizing(var sSizes: TIntegerArray): Int64; overload;
+var
+  i: Integer;
+begin
+  Result := 0;
+  for i := 0 to sSizes.Alloc(Self.Length) do
+  begin
+    sSizes[i] := Self[i].Size;
+    Result := (Result + sSizes[i]);
+  end;
 end;
 
 {==============================================================================]

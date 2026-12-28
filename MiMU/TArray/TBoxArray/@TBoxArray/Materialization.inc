@@ -7,6 +7,11 @@ function Pixels(const oAscending: Boolean = True): TPointArray; overload;
 function Pointify(const oAscending: Boolean = True): TPointArray; overload;
 function Points(const oAscending: Boolean = True): TPointArray; overload;
 function ToPoints(const oAscending: Boolean = True): TPointArray; overload;
+
+function AsTPA: TPointArray; overload;
+function GetTPA: TPointArray; overload;
+function ToTPA: TPointArray; overload;
+function QetTPA(const oAscending: Boolean = True): TPointArray; overload;
 {$ENDIF}
 
 {$IFDEF IMPLEMENTATION}
@@ -320,5 +325,118 @@ begin
     if ((Result[s].X <> Result[i].X) or (Result[s].Y <> Result[i].Y)) then
       Result[s.Increment] := Result[i];
   SetLength(Result, (s + 1));
+end;
+
+{==============================================================================]
+  <AsTPA>
+  @action: Converts an array of bounding boxes into a deduplicated, row-major point array.
+  @note: Rasterizes boxes into a boolean mask over `Self.Bounds`, then emits set
+         cells in top-to-bottom, left-to-right order; avoids `Boolean.Activate`
+         and differs from `ToTPA` in output ordering.
+[==============================================================================}
+function TBoxArrayHelper.AsTPA: TPointArray; overload;
+var
+  b: TBox;
+  m: T2DBooleanArray;
+  w, h, i, r, c, l: Integer;
+begin
+  if Self.Empty then
+    Exit([]);
+  b := Self.Bounds;
+  w := b.Width;
+  h := b.Height;
+  SetLength(m, h, w);
+  for i := 0 to High(Self) do
+    for r := Self[i].Y1 to Self[i].Y2 do
+      for c := Self[i].X1 to Self[i].X2 do
+        m[r - b.Y1][c - b.X1] := True;
+  SetLength(Result, (w * h));
+  l := 0;
+  for r := 0 to (h - 1) do
+    for c := 0 to (w - 1) do
+      if m[r][c] then
+        Result[l.Increase] := Point((c + b.X1), (r + b.Y1));
+  SetLength(Result, l);
+end;
+
+{==============================================================================]
+  <GetTPA>
+  @action: Converts an array of bounding boxes into a deduplicated, row-major point array.
+  @note: Counts unique cells via `Boolean.Activate` into a mask over `Self.Bounds`,
+         sizes `Result` to exact count `l`, and fills it backwards in reverse
+         row-major scan order using `l.Decrement`.
+[==============================================================================}
+function TBoxArrayHelper.GetTPA: TPointArray; overload;
+var
+  b: TBox;
+  m: T2DBooleanArray;
+  w, h, i, r, c, l: Integer;
+begin
+  if Self.Empty then
+    Exit([]);
+  b := Self.Bounds;
+  w := b.Width;
+  h := b.Height;
+  SetLength(m, h, w);
+  l := 0;
+  for i := 0 to High(Self) do
+    for r := Self[i].Y1 to Self[i].Y2 do
+      for c := Self[i].X1 to Self[i].X2 do
+        if m[r - b.Y1][c - b.X1].Activate then
+		  Inc(l);
+  SetLength(Result, l);
+  for r := (h - 1) downto 0 do
+    for c := (w - 1) downto 0 do
+      if m[r][c] then
+        Result[l.Decrement] := Point((c + b.X1), (r + b.Y1));
+end;
+
+{==============================================================================]
+  <ToTPA>
+  @action: Converts an array of bounding boxes into a deduplicated point array.
+  @note: Uses a 2D boolean mask over the combined bounds so overlapping boxes
+         do not emit duplicate points; assumes inclusive box coordinates match
+         `b.Width` / `b.Height` and `Boolean.Activate` returns true on first set.
+[==============================================================================}
+function TBoxArrayHelper.ToTPA: TPointArray; overload;
+var
+  b: TBox;
+  m: T2DBooleanArray;
+  w, h, i, r, c, l: Integer;
+begin
+  if Self.Empty then
+    Exit([]);
+  b := Self.Bounds;
+  w := b.Width;
+  h := b.Height;
+  SetLength(m, h, w);
+  l := 0;
+  SetLength(Result, (w * h));
+  for i := 0 to High(Self) do
+    for r := Self[i].Y1 to Self[i].Y2 do
+      for c := Self[i].X1 to Self[i].X2 do
+        if m[r - b.Y1][c - b.X1].Activate then
+          Result[l.Increase] := Point(c, r);
+  SetLength(Result, l);
+end;
+
+{==============================================================================]
+  <GetTPA>
+  @action: ?
+  @note: ?
+[==============================================================================}
+function TBoxArrayHelper.QetTPA(const oAscending: Boolean = True): TPointArray; overload;
+var
+  i, r, c, l: Integer;
+begin
+  if (Self.Length = 0) then
+    Exit([]);
+  l := Result.SetSize(Self.Sizing);
+  for i := 0 to High(Self) do
+    for r := Self[i].Y2 downto Self[i].Y1 do
+      for c := Self[i].X2 downto Self[i].X1 do
+        Result[l.Decrement] := Point(c, r);
+  Result.QuickSort(oAscending);
+  Result.Compress;
 end;
 {$ENDIF}
