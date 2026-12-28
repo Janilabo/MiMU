@@ -1,3 +1,7 @@
+{$IFDEF FUNCTIONS}
+function Hull(const A, B: TBox): TBox; overload;
+{$ENDIF}
+
 {$IFDEF METHODS}
 function Envelope(const b: TBox): TBox;
 function Union(const pt: TPoint): TBox; overload;
@@ -7,6 +11,34 @@ function Uniony(const yCoord: Integer): TBox;
 {$ENDIF}
 
 {$IFDEF IMPLEMENTATION}
+{==============================================================================]
+  <Hull>
+  @action: Returns the smallest axis-aligned bounding box that encloses both
+           A and B.
+  @note: Takes the component-wise minimum for (X1, Y1) and maximum for
+         (X2, Y2) using direct comparisons (no helper-call overhead); does
+         not check for empty or inverted boxes.
+[==============================================================================}
+function Hull(const A, B: TBox): TBox; overload;
+begin
+  if (A.X1 < B.X1) then
+    Result.X1 := A.X1
+  else
+    Result.X1 := B.X1;
+  if (A.Y1 < B.Y1) then
+    Result.Y1 := A.Y1
+  else
+    Result.Y1 := B.Y1;
+  if (A.X2 > B.X2) then
+    Result.X2 := A.X2
+  else
+    Result.X2 := B.X2;
+  if (A.Y2 > B.Y2) then
+    Result.Y2 := A.Y2
+  else
+    Result.Y2 := B.Y2;
+end;
+
 {==============================================================================]
   <Envelope>
   @action: Bounds 2 boxes (a and b) to 1 box.

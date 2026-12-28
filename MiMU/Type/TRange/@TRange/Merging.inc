@@ -1,3 +1,7 @@
+{$IFDEF FUNCTIONS}
+function Hull(const A, B: TRange): TRange; overload;
+{$ENDIF}
+
 {$IFDEF METHODS}
 function Encapsulate(const val: Integer): TRange; overload;
 function Encapsulate(const other: TRange): TRange; overload;
@@ -21,6 +25,22 @@ function Union(const val: Integer): TRange; overload;
 {$ENDIF}
 
 {$IFDEF IMPLEMENTATION}
+{==============================================================================]
+  <Hull>
+  @action: Returns the smallest range enclosing both A and B while preserving
+           A's direction.
+  @note: If A is descending (start > stop), expands start/stop with B's
+         Maximum/Minimum so the result remains descending; otherwise expands
+         ascending using B's Minimum/Maximum.
+[==============================================================================}
+function Hull(const A, B: TRange): TRange; overload;
+begin
+  if (A.start > A.stop) then
+    Result := TRange.Construct(Max(A.start, B.Maximum), Min(A.stop, B.Minimum))
+  else
+    Result := TRange.Construct(Min(A.start, B.Minimum), Max(A.stop, B.Maximum)); 
+end;
+
 {==============================================================================]
   <Encapsulate>
   @action: Expands the range to include the specified value.

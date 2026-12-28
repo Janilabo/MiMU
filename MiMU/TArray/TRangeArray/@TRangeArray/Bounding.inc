@@ -2,6 +2,7 @@
 function Boundaries: TRange; overload;
 function Bounding(const rAscending: Boolean = True): TRange; overload;
 function Bounds: TRange; overload;
+function Boundz: TRange; overload;
 function BRange: TRange; overload;
 function Extent: TRange; overload;
 function MaxMin: TRange; overload;
@@ -85,6 +86,24 @@ begin
     end;
   end else
     Result := Default(TRange);
+end;
+
+{==============================================================================]
+  <Boundz>
+  @action:  Returns the hull of all ranges in Self, folded left to right with
+           Hull.
+  @note: Self is not modified. An empty array leaves Result unassigned, so
+         check Self.Length before using it. A single-element array returns
+         Self[0] as is, without passing through Hull.
+[==============================================================================}
+function TRangeArrayHelper.Boundz: TRange; overload;
+var
+  i: Integer;
+begin
+  if (Self.Length > 0) then
+    Result := Self[0];
+  for i := 1 to High(Self) do
+    Result := Hull(Result, Self[i]);
 end;
 
 {==============================================================================]
