@@ -2,6 +2,7 @@
 function Lesser(const a, b: MType): MType; overload;
 function Greater(const a, b: MType): MType; overload;
 
+function Max2(const A, B: MType): MType; overload;
 function Max3(const A, B, C: MType): MType; overload;
 function MaxBy(const A, B, C: MType): MType; overload;
 function Maximal(const A, B, C: MType): MType; overload;
@@ -10,6 +11,7 @@ function MaximumBy(const A, B, C: MType): MType; overload;
 function MaximumOf(const A, B, C: MType): MType; overload;
 function MaxOf(const A, B, C: MType): MType; overload;
 function Maxtri(const A, B, C: MType): MType; overload;
+function Min2(const A, B: MType): MType; overload;
 function Min3(const A, B, C: MType): MType; overload;
 function MinBy(const A, B, C: MType): MType; overload;
 function Minimal(const A, B, C: MType): MType; overload;
@@ -51,6 +53,19 @@ begin
   r[0] := a;
   r[1] := b;
   Result := r[Ord(b > a)];
+end;
+
+{==============================================================================]
+  <Max2>
+  @action: Returns the greater of two values.
+  @note: Returns A when A and B are equal. Requires MType to support the '>'
+         operator; overloaded for multiple types.
+[==============================================================================}
+function Max2(const A, B: MType): MType; overload;
+begin
+  Result := A;
+  if (B > A) then
+    Result := B;
 end;
 
 {==============================================================================]
@@ -166,6 +181,19 @@ begin
     %001, %011: Result := B;
     %000, %100: Result := C;
   end;
+end;
+
+{==============================================================================]
+  <Min2>
+  @action: Returns the lesser of two values.
+  @note: Returns A when A and B are equal. Requires MType to support the '<'
+         operator; overloaded for multiple types.
+[==============================================================================}
+function Min2(const A, B: MType): MType; overload;
+begin
+  Result := A;
+  if (B < A) then
+    Result := B;
 end;
 
 {==============================================================================]

@@ -6,6 +6,7 @@ function Pixelize(const oAscending: Boolean = True): TPointArray; overload;
 function Pixels(const oAscending: Boolean = True): TPointArray; overload;
 function Pointify(const oAscending: Boolean = True): TPointArray; overload;
 function Points(const oAscending: Boolean = True): TPointArray; overload;
+function Pointz: TPointArray; overload;
 function ToPoints(const oAscending: Boolean = True): TPointArray; overload;
 
 function AsTPA: TPointArray; overload;
@@ -302,6 +303,22 @@ begin
 end;
 
 {==============================================================================]
+  <Pointz>
+  @action: Converts an array of bounding boxes into a point array without deduplication.
+  @note: Fast and efficient implementation.
+[==============================================================================}
+function TBoxArrayHelper.Pointz: TPointArray; overload;
+var
+  i, r, c, l: Integer;
+begin
+  l := 0;
+  for i := 0 to Result.Alloc(Self.Sizing) do
+    for r := Self[i].Y1 to Self[i].Y2 do
+      for c := Self[i].X1 to Self[i].X2 do
+        Result[l.Increase] := Point(c, r);
+end;
+
+{==============================================================================]
   <ToPoints>
   @action: Converts an array of boxes into a single array containing all grid points bounded by those boxes, sorted with all duplicate points removed.
   @note: Points from overlapping boxes are deduplicated after sorting. The oAscending parameter determines the sort direction (True for ascending, False for descending).
@@ -422,8 +439,12 @@ end;
 
 {==============================================================================]
   <GetTPA>
-  @action: ?
-  @note: ?
+  @action: Converts an array of bounding boxes into a sorted, deduplicated point array.
+  @note: Preallocates `Result` to the sum of box areas via `Self.Sizing`, fills
+         it in reverse box/cell order with `l.Decrement`, sorts with
+         `QuickSort(oAscending)`, and deduplicates with `Compress`. Verify
+         `Self.Sizing` (`Int64`) fits safely into `Result.SetSize` and that
+         `Compress` preserves the `oAscending` order.
 [==============================================================================}
 function TBoxArrayHelper.QetTPA(const oAscending: Boolean = True): TPointArray; overload;
 var

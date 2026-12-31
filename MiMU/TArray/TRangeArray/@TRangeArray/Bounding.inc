@@ -2,6 +2,7 @@
 function Boundaries: TRange; overload;
 function Bounding(const rAscending: Boolean = True): TRange; overload;
 function Bounds: TRange; overload;
+function Bounds(out sSize: Integer): TRange; overload;
 function Boundz: TRange; overload;
 function BRange: TRange; overload;
 function Extent: TRange; overload;
@@ -86,6 +87,18 @@ begin
     end;
   end else
     Result := Default(TRange);
+end;
+
+{==============================================================================]
+  <Bounds>
+  @action: Returns the combined bounds of a TRange array and outputs its size.
+  @note: Delegates to `Self.Bounds` (which normalizes elements and returns
+         `Default(TRange)` when empty) and assigns `Result.Size` to `sSize`.
+[==============================================================================}
+function TRangeArrayHelper.Bounds(out sSize: Integer): TRange; overload;
+begin
+  Result := Self.Bounds;
+  sSize := Result.Size;
 end;
 
 {==============================================================================]

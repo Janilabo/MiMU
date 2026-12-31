@@ -1,8 +1,11 @@
 {$IFDEF HELPERS}
 function Digitize: TIntegerArray; overload;
 function Digitized: TIntegerArray; overload;
+function Digits(const oAscending: Boolean = True): TIntegerArray; overload;
+function Digitz(const oAscending: Boolean = True): TIntegerArray; overload;
 function Digitted(const sIDs: TRange): TIntegerArray; overload;
 function Digitted: TIntegerArray; overload;
+function Integers(const oAscending: Boolean = True): TIntegerArray; overload;
 function Material(const chunkSize: Integer = 16): TIntegerArray; overload;
 function Materialize: TIntegerArray; overload;
 function Materialized: TIntegerArray; overload;
@@ -80,6 +83,41 @@ begin
 end;
 
 {==============================================================================]
+  <Digits>
+  @action: Returns every unique value covered by Self, sorted.
+  @note: Inserts each value via BinarySupply as it is discovered.
+         Cost trends toward O(n²) on large coverage.
+[==============================================================================}
+function TRangeArrayHelper.Digits(const oAscending: Boolean = True): TIntegerArray; overload;
+var
+  i, s: Integer;
+begin
+  for i := Result.SetSize(0) to High(Self) do
+    for s := Self[i].Minimum to Self[i].Maximum do
+      Result.BinarySupply(s, oAscending);
+end;
+
+{==============================================================================]
+  <Digitz>
+  @action: Returns every unique value covered by Self, sorted.
+  @note: One allocation of all values (duplicates included), one sort, then
+         in-place adjacent compaction.
+[==============================================================================}
+function TRangeArrayHelper.Digitz(const oAscending: Boolean = True): TIntegerArray; overload;
+var
+  i, r, s: Integer;
+begin
+  if Self.Empty then
+    Exit([]);
+  s := Result.SetSize(Self.Sizing);
+  for i := High(Self) downto 0 do
+    for r := Self[i].Maximum downto Self[i].Minimum do
+      Result[s.Decrement] := r;
+  Result.QuickSort(oAscending);
+  Result.Compress;
+end;
+
+{==============================================================================]
   <Digitted>
   @action: Extracts and flattens a specific sub-selection of ranges into a 
            discrete TIntegerArray.
@@ -120,6 +158,42 @@ end;
 function TRangeArrayHelper.Digitted: TIntegerArray; overload;
 begin
   Result := Self.Digitted(TRange.Construct(0, High(Self)));
+end;
+
+{==============================================================================]
+  <Integers>
+  @action: Converts an array of ranges into a deduplicated integer array.
+  @note: Sizes boolean mask `m` via `m.Setsize(b.Size)` over `Self.Bounds`,
+         counts unique values with `Boolean.Activate`, and fills `Result` in
+         reverse using `l.Decrement` (scanning backwards for ascending,
+         forwards for descending).
+[==============================================================================}
+function TRangeArrayHelper.Integers(const oAscending: Boolean = True): TIntegerArray; overload;
+var
+  b: TRange;
+  m: TBooleanArray;
+  s, i, r, l: Integer;
+begin
+  if Self.Empty then
+    Exit([]);
+  b := Self.Bounds;
+  s := m.Setsize(b.Size);
+  l := 0;
+  for i := 0 to High(Self) do
+    for r := Self[i].Minimum to Self[i].Maximum do
+      if m[r - b.start].Activate then
+        Inc(l);
+  SetLength(Result, l);
+  case oAscending of
+    True:
+	for r := (s - 1) downto 0 do
+      if m[r] then
+        Result[l.Decrement] := (r + b.start);
+	False:
+    for r := 0 to (s - 1) do
+      if m[r] then
+        Result[l.Decrement] := (r + b.start);
+  end;
 end;
 
 {==============================================================================]
