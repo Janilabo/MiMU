@@ -32,6 +32,7 @@ function Measure: Integer; overload;
 function Measured: Int64; overload;
 function Measuring: Integer; overload;
 function Mob: Integer; overload;
+function Numerus: Integer; overload;
 function Ordinality: Integer; overload;
 function Ordy: Integer; overload;
 function Perim: Integer; overload;
@@ -550,6 +551,20 @@ var
 begin
   D := (Int64(Self.stop) - Self.start);
   Result := Min(High(Integer), ((D * Sign(D)) + 1));
+end;
+
+{==============================================================================]
+  <Numerus>
+  @action: Returns the inclusive count of integers spanned by the range.
+  @note: Uses branchless abs(stop - start) + 1 via sign-mask XOR/sub; may overflow on extreme bounds.
+[==============================================================================}
+function TRange.Numerus: Integer; overload;
+var
+  d, m: Integer;
+begin
+  d := (Self.stop - Self.start);
+  m := -Ord(Boolean(d < 0));
+  Result := ((d xor m) - m + 1);
 end;
 
 {==============================================================================]

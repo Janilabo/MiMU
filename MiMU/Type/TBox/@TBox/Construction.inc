@@ -16,6 +16,10 @@ constructor Create(const valueX, valueY: Integer); overload;
 constructor Create(const target: TPoint); overload;
 constructor Create(const value: Integer); overload;
 constructor Create(const xArea, yArea: TRange); overload;
+function Establish(const aX1, aY1, aX2, aY2: Integer): Integer; overload;
+function Establish(const aTopLeft, aBottomRight: TPoint): Integer; overload;
+function Establish(const aFields: Integer = 0): Integer; overload;
+function Establish(const aBox: TBox): Integer; overload;
 function Form(const pt: TPoint; const size: Integer = 1): TBox; overload;
 function Form(const pt: TPoint; const width, height: Integer): TBox; overload;
 function Init(const bX1, bY1, bX2, bY2: Integer): TBox; overload;
@@ -269,6 +273,50 @@ begin
   Self.X2 := 0;
   Self.Y2 := 0;
   Result := Self;
+end;
+
+{==============================================================================]
+  <Establish>
+  @action: Sets the box coordinates explicitly and returns the resulting area.
+  @note: Assigns X1, Y1, X2, and Y2 directly without normalizing or validating ordering.
+[==============================================================================}
+function TBox.Establish(const aX1, aY1, aX2, aY2: Integer): Integer; overload;
+begin
+  Self.X1 := aX1;
+  Self.Y1 := aY1;
+  Self.X2 := aX2;
+  Self.Y2 := aY2;
+  Result := Self.Area;
+end;
+
+{==============================================================================]
+  <Establish>
+  @action: Sets the box bounds from top-left and bottom-right points and returns the resulting area.
+  @note: Delegates to Establish(aTopLeft.X, aTopLeft.Y, aBottomRight.X, aBottomRight.Y) without reordering.
+[==============================================================================}
+function TBox.Establish(const aTopLeft, aBottomRight: TPoint): Integer; overload;
+begin
+  Result := Self.Establish(aTopLeft.X, aTopLeft.Y, aBottomRight.X, aBottomRight.Y);
+end;
+
+{==============================================================================]
+  <Establish>
+  @action: Initializes all coordinates to the same value and returns the resulting area.
+  @note: Delegates to Establish(aFields, aFields, aFields, aFields); defaults to 0 when omitted.
+[==============================================================================}
+function TBox.Establish(const aFields: Integer = 0): Integer; overload;
+begin
+  Result := Self.Establish(aFields, aFields, aFields, aFields);
+end;
+
+{==============================================================================]
+  <Establish>
+  @action: Copies coordinates from another box and returns the resulting area.
+  @note: Delegates to Establish(aBox.X1, aBox.Y1, aBox.X2, aBox.Y2).
+[==============================================================================}
+function TBox.Establish(const aBox: TBox): Integer; overload;
+begin
+  Result := Self.Establish(aBox.X1, aBox.Y1, aBox.X2, aBox.Y2);
 end;
 
 {==============================================================================]

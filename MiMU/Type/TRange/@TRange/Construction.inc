@@ -15,6 +15,9 @@ constructor Create(const data: string); overload;
 constructor Create(const other: TRange); overload;
 constructor Create(const arr: TIntegerArray; const rAscending: Boolean = True); overload;
 class function Descending(const A, B: Integer): TRange; overload; static;
+function Establish(const aStart, aStop: Integer): Integer; overload;
+function Establish(const aFields: Integer = 0): Integer; overload;
+function Establish(const aRange: TRange): Integer; overload;
 class function From(const startingVal: Integer; const stepCount: Integer = 0): TRange; overload; static;
 class function From(const arr: TIntegerArray; const rAscending: Boolean = True): TRange; overload; static;
 class function Form(const val: Integer; const radius: Integer = 0; const rAscending: Boolean = True): TRange; overload; static;
@@ -336,6 +339,38 @@ class function TRange.Descending(const A, B: Integer): TRange; overload;
 begin
   Result.start := Max(A, B);
   Result.stop := Min(A, B);
+end;
+
+{==============================================================================]
+  <Establish>
+  @action: Sets the range bounds explicitly and returns the resulting size.
+  @note: Assigns aStart and aStop directly without normalizing or validating ordering.
+[==============================================================================}
+function TRange.Establish(const aStart, aStop: Integer): Integer; overload;
+begin
+  Self.start := aStart;
+  Self.stop := aStop;
+  Result := Self.Size;
+end;
+
+{==============================================================================]
+  <Establish>
+  @action: Initializes both bounds to the same value and returns the resulting size.
+  @note: Delegates to Establish(aFields, aFields); defaults to 0 when omitted.
+[==============================================================================}
+function TRange.Establish(const aFields: Integer = 0): Integer; overload;
+begin
+  Result := Self.Establish(aFields, aFields);
+end;
+
+{==============================================================================]
+  <Establish>
+  @action: Copies bounds from another range and returns the resulting size.
+  @note: Delegates to Establish(aRange.start, aRange.stop).
+[==============================================================================}
+function TRange.Establish(const aRange: TRange): Integer; overload;
+begin
+  Result := Self.Establish(aRange.start, aRange.stop);
 end;
 
 {==============================================================================]
