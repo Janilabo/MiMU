@@ -63,6 +63,7 @@ function Spread: Integer; overload;
 function Stretch: Integer; overload;
 function Tally: Integer; overload;
 function Volume: Integer; overload;
+function Volumicity: Integer; overload;
 function Volyme: Integer; overload;
 function Weight: Integer; overload;
 function Width: Integer; overload;
@@ -1008,6 +1009,20 @@ end;
 function TRange.Volume: Integer; overload;
 begin
   Result := (Round(Sqrt(Sqr(Self.Delta))) + 1);
+end;
+
+{==============================================================================]
+  <Volumicity>
+  @action: Returns the inclusive integer span (element count) of the range.
+  @note: Direction-agnostic; handles reversed ranges (stop < start) via branchless abs.
+[==============================================================================}
+function TRange.Volumicity: Integer; overload;
+var
+  d, m: Integer;
+begin
+  d := (Self.stop - Self.start);
+  m := IfThen((d < 0), -1, 0);
+  Result := ((d xor m) - m + 1);
 end;
 
 {==============================================================================]

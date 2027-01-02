@@ -20,6 +20,7 @@ function Establish(const aX1, aY1, aX2, aY2: Integer): Integer; overload;
 function Establish(const aTopLeft, aBottomRight: TPoint): Integer; overload;
 function Establish(const aFields: Integer = 0): Integer; overload;
 function Establish(const aBox: TBox): Integer; overload;
+function Forge(const A, B: TPoint): TBox; overload;
 function Form(const pt: TPoint; const size: Integer = 1): TBox; overload;
 function Form(const pt: TPoint; const width, height: Integer): TBox; overload;
 function Init(const bX1, bY1, bX2, bY2: Integer): TBox; overload;
@@ -30,6 +31,7 @@ function Init(const TL, BR: TPoint): TBox; overload;
 function Init(const xArea, yArea: TRange): TBox; overload;
 function Make(const pt: TPoint; const radius: Integer = 0): TBox; overload;
 function Make(const pt: TPoint; const wRadius, hRadius: Integer): TBox; overload;
+class function Mould(const A, B: TPoint): TBox; overload; static;
 {$ENDIF}
 
 {$IFDEF HELPERS}
@@ -320,6 +322,22 @@ begin
 end;
 
 {==============================================================================]
+  <Forge>
+  @action: Constructs a normalized bounding box from two corner points.
+  @note: Orders X and Y coordinates using Min/Max so (X1, Y1) is the top-left
+         corner and (X2, Y2) is the bottom-right corner; mutates Self and
+         returns it for chaining.
+[==============================================================================}
+function TBox.Forge(const A, B: TPoint): TBox; overload;
+begin
+  Self.X1 := Min(A.X, B.X);
+  Self.Y1 := Min(A.Y, B.Y);
+  Self.X2 := Max(A.X, B.X);
+  Self.Y2 := Max(A.Y, B.Y);
+  Result := Self;
+end;
+
+{==============================================================================]
   <Form>
   @action: Creates box to point, with size for width and height.
   @note: None.
@@ -475,6 +493,21 @@ end;
 function TBox.Make(const pt: TPoint; const radius: Integer = 0): TBox; overload;
 begin
   Result := Self.Make(pt, radius, radius);
+end;
+
+{==============================================================================]
+  <Mould>
+  @action: Creates a normalized bounding box from two corner points.
+  @note: Static/class factory counterpart to TBox.Forge; orders X and Y with
+         Min/Max so (X1, Y1) is top-left and (X2, Y2) is bottom-right without
+         mutating an existing instance.
+[==============================================================================}
+class function TBox.Mould(const A, B: TPoint): TBox; overload;
+begin
+  Result.X1 := Min(A.X, B.X);
+  Result.Y1 := Min(A.Y, B.Y);
+  Result.X2 := Max(A.X, B.X);
+  Result.Y2 := Max(A.Y, B.Y);
 end;
 
 function Box(const bX1, bY1, bX2, bY2: Integer): TBox; overload;

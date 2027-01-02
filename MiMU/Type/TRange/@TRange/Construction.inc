@@ -18,6 +18,7 @@ class function Descending(const A, B: Integer): TRange; overload; static;
 function Establish(const aStart, aStop: Integer): Integer; overload;
 function Establish(const aFields: Integer = 0): Integer; overload;
 function Establish(const aRange: TRange): Integer; overload;
+function Forge(const A, B: Integer): TRange; overload;
 class function From(const startingVal: Integer; const stepCount: Integer = 0): TRange; overload; static;
 class function From(const arr: TIntegerArray; const rAscending: Boolean = True): TRange; overload; static;
 class function Form(const val: Integer; const radius: Integer = 0; const rAscending: Boolean = True): TRange; overload; static;
@@ -371,6 +372,19 @@ end;
 function TRange.Establish(const aRange: TRange): Integer; overload;
 begin
   Result := Self.Establish(aRange.start, aRange.stop);
+end;
+
+{==============================================================================]
+  <Forge>
+  @action: Constructs a normalized integer range from two bounds.
+  @note: Orders A and B using Min/Max so start <= stop; mutates Self and
+         returns it for chaining.
+[==============================================================================}
+function TRange.Forge(const A, B: Integer): TRange; overload;
+begin
+  Self.start := Min(A, B);
+  Self.stop := Max(A, B);
+  Result := Self;
 end;
 
 {==============================================================================]
